@@ -229,10 +229,10 @@
   .topbar .btn.proactive{background:var(--clay);color:#fff;border:1px solid var(--clay);padding:7px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .topbar .btn.proactive:hover{background:#875f45;color:#fff}
   .topbar .btn.procta:hover{background:var(--clay);color:#fff}
-  body.free #preview .page{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='185'%3E%3Ctext%20x='8'%20y='112'%20transform='rotate(-27%20150%2092)'%20font-family='Arial,sans-serif'%20font-size='22'%20font-weight='bold'%20fill='%231b1a17'%20fill-opacity='0.11'%3ERoboRider%20FREE%3C/text%3E%3C/svg%3E");background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.free #preview .page,body.free #printDoc .sheet{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='185'%3E%3Ctext%20x='8'%20y='112'%20transform='rotate(-27%20150%2092)'%20font-family='Arial,sans-serif'%20font-size='22'%20font-weight='bold'%20fill='%231b1a17'%20fill-opacity='0.11'%3ERoboRider%20FREE%3C/text%3E%3C/svg%3E");background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .wmark{display:none;margin-top:26px;border-top:1px solid var(--clay);padding-top:8px;font-family:var(--display);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--clay-text);text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .wmark a{color:var(--clay-text);text-decoration:none}
-  body.free #preview .wmark{display:block}
+  body.free #preview .wmark,body.free #printDoc .wmark{display:block}
   .doc-qr{align-self:flex-end;margin:44px 0 0 auto;line-height:0;background:#fff;padding:5px;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .doc-qr img{width:56px;height:56px;image-rendering:pixelated;display:block}
   .doc-qr-lbl{display:none}
@@ -250,7 +250,7 @@
   .secchip.ess::after{content:"";position:absolute;top:-2px;right:-2px;width:6px;height:6px;border-radius:50%;background:var(--clay)}
   .preview-wrap{overflow-y:auto;background:var(--paper2);padding:30px}
   .page{background:#fff;max-width:760px;margin:0 auto 26px;padding:62px 58px;box-shadow:var(--shadow);min-height:200px;color:var(--ink)}
-  .doc-cover{padding:64px 58px;position:relative;display:flex;flex-direction:column;min-height:72vh}
+  .doc-cover{padding:64px 58px;position:relative;display:flex;flex-direction:column;aspect-ratio:210/297;box-sizing:border-box}
   .cover-head{display:block}
   .doc-logo-img{max-height:80px;max-width:55%;margin:0 0 26px;display:block;object-fit:contain}
   .doc-band{font-family:var(--display);font-size:66px;font-weight:300;letter-spacing:4px;line-height:1;margin:0;color:var(--accent);text-transform:uppercase}
@@ -279,6 +279,19 @@
      a see-through gradient over a photo comes out as a solid black box in PDFs saved from Safari / iOS. */
   .cover-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;display:block;max-width:none}
   .cover-scrim{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;background:linear-gradient(180deg,rgba(14,13,11,.45) 0%,rgba(14,13,11,.30) 38%,rgba(14,13,11,.80) 100%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* ---- PDF sheets: built by buildPrintDoc() right before printing, one fixed A4 sheet per printed page ---- */
+  #printDoc{position:absolute;left:-10000px;top:0;width:210mm;height:0;overflow:hidden;visibility:hidden;pointer-events:none;counter-reset:secn;color:var(--ink)}
+  #printDoc .sheet{position:relative;width:210mm;min-height:296.6mm;box-sizing:border-box;padding:16mm;background-color:#fff;page-break-after:always;break-after:page}
+  #printDoc .sheet:last-child{page-break-after:auto;break-after:auto}
+  #printDoc .sheet-body{width:178mm}
+  #printDoc .sec{margin:0 0 11mm}
+  #printDoc .sec:last-child{margin-bottom:0}
+  #printDoc .sec>:last-child{margin-bottom:0}
+  #printDoc .sheet-foot{position:absolute;left:16mm;right:16mm;bottom:6mm;font-family:var(--display);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden}
+  #printDoc .sheet-foot .wmark{margin:0 0 3px;border:0;padding:0;font-size:8px}
+  #printDoc .plot-live-bar,#printDoc .plot-live-slot,#printDoc .plot-live-unlock{display:none!important}
+  #printDoc .plot-live .plot-preview{display:block!important}
+  #printDoc .doc-cover{width:210mm;max-width:none;height:296.6mm;min-height:0;margin:0;padding:22mm 18mm 18mm;box-shadow:none;aspect-ratio:auto;overflow:hidden}
   /* On screen the sections wrapper is invisible; in print it is a table whose header/footer repeat as page margins */
   table.flow,table.flow>tbody,table.flow>tbody>tr,table.flow>tbody>tr>td{display:block;padding:0;border:0;margin:0;width:auto}
   table.flow>thead,table.flow>tfoot{display:none}
@@ -473,6 +486,8 @@
     /* Paper margin is 0 so the cover can run to the paper edge; the sections get their margins from the
        repeating header/footer of table.flow (top/bottom) and its cell padding (left/right). */
     #preview{zoom:1!important}
+    body.print-sheets .layout{display:none!important}
+    body.print-sheets #printDoc{position:static;width:auto;height:auto;overflow:visible;visibility:visible}
     html,body{background:#fff!important}
     .page,#preview .page{box-shadow:none;margin:0 0 11mm;max-width:100%;width:auto;min-height:0;padding:0;overflow:visible;page-break-after:auto;page-break-inside:auto}
     #preview .page:last-child{margin-bottom:0}
@@ -954,7 +969,7 @@ function printRider(){
   var restore=function(){ document.title=prev; };
   try{ window.addEventListener("afterprint",function h(){ restore(); window.removeEventListener("afterprint",h); }); }catch(e){}
   try{ markKeepSections(); }catch(e){}
-  var go=function(){ window.print(); setTimeout(restore,4000); };
+  var go=function(){ _printBuilt=0; preparePrint(); window.print(); setTimeout(restore,4000); };
   /* cover photo still being flattened (only right after picking one): wait for it, so the PDF never gets the layered version */
   if(S.band.cover&&PRO&&!(_coverBake.url&&_coverBake.key===coverKey())) bakeCover(go); else go();
 }
@@ -2266,8 +2281,8 @@ function renderPreview(){
   /* ---- assemble: general → technical (plot, inputs, backline, other, lights) → hospitality ---- */
   let body="";
   if(gen) body+=pageBlock(L("sec_general"),gen);
-  if(plot) body+=pageBlock(L("sec_stageplot"),plot);
-  if(inp) body+=pageBlock(L("sec_inputlist"),inp);
+  if(plot) body+=pageBlock(L("sec_stageplot"),plot,"solo");
+  if(inp) body+=pageBlock(L("sec_inputlist"),inp,"solo");
   if(aux) body+=pageBlock(L("sec_aux"),aux);
   if(bl) body+=pageBlock(L("sec_backline"),bl);
   if(tc) body+=pageBlock(L("sec_technical"),tc);
@@ -2294,6 +2309,105 @@ function fitPreview(){
   var s=avail/720; if(s>1)s=1; if(s<0.25)s=0.25;
   p.style.zoom=s;
 }
+/* ===================== PDF sheets =====================
+   Safari cannot repeat page margins, so the PDF is laid out here instead of by the browser: every printed page is
+   one fixed A4 sheet with its own margins. Rules: the stage plot and the input list always get a sheet of their
+   own; so does any section that fills most of a sheet or more (it continues on following sheets, table header
+   repeated); short sections share a sheet and are never cut in two. */
+var _printBuilt=0;
+function buildPrintDoc(){
+  var host=document.getElementById("printDoc");
+  if(!host){ host=document.createElement("div"); host.id="printDoc"; host.className="doc"; document.body.appendChild(host); }
+  document.body.classList.remove("print-sheets");
+  host.innerHTML="";
+  var prev=$("preview"); if(!prev) return false;
+  var MM=96/25.4, CAP=(296.6-32)*MM*0.975, SOLO=CAP*0.6;
+  var foot=docFootText(), sheets=[], body=null;
+  function newSheet(){
+    var sh=document.createElement("div"); sh.className="sheet";
+    body=document.createElement("div"); body.className="sheet-body"; sh.appendChild(body);
+    host.appendChild(sh); sheets.push(sh); return sh;
+  }
+  function prep(node){
+    var c=node.cloneNode(true), src=node.querySelectorAll("img"), dst=c.querySelectorAll("img");
+    for(var i=0;i<dst.length;i++){ var o=src[i]; if(o&&o.naturalWidth&&!dst[i].getAttribute("width")){ dst[i].setAttribute("width",o.naturalWidth); dst[i].setAttribute("height",o.naturalHeight); dst[i].style.height="auto"; } }
+    c.querySelectorAll("[id]").forEach(function(e){e.removeAttribute("id");});
+    c.querySelectorAll(".wmark,canvas").forEach(function(e){ if(!c.classList.contains("doc-cover"))e.remove(); });
+    return c;
+  }
+  /* cover */
+  var cov=prev.querySelector(".doc-cover"); if(cov){ var cc=prep(cov); cc.querySelectorAll("canvas").forEach(function(e){e.remove();}); host.appendChild(cc); }
+  /* a section cut into pieces that may each move to another sheet */
+  function atomsOf(sec){
+    var out=[];
+    Array.prototype.slice.call(sec.childNodes).forEach(function(n){
+      if(n.nodeType!==1) return;
+      var tag=n.tagName;
+      if(tag==="TABLE"&&n.tBodies.length){ Array.prototype.slice.call(n.tBodies[0].rows).forEach(function(r){out.push({kind:"row",src:n,el:r});}); }
+      else if(tag==="UL"){ Array.prototype.slice.call(n.children).forEach(function(l){out.push({kind:"li",src:n,el:l});}); }
+      else out.push({kind:"block",el:n,stick:(tag==="H2"||tag==="H3")});
+    });
+    return out;
+  }
+  function fill(wrap,atoms,a,b){
+    wrap.innerHTML=""; var open=null,box=null;
+    for(var i=a;i<b;i++){ var at=atoms[i];
+      if(at.kind==="block"){ wrap.appendChild(at.el); open=null; continue; }
+      if(open!==at.src){
+        open=at.src; var sh=at.src.cloneNode(false);
+        if(at.kind==="row"){ if(at.src.tHead)sh.appendChild(at.src.tHead.cloneNode(true)); box=document.createElement("tbody"); sh.appendChild(box); }
+        else box=sh;
+        wrap.appendChild(sh);
+      }
+      box.appendChild(at.el);
+    }
+  }
+  var secs=prev.querySelectorAll("table.flow .page");
+  for(var s=0;s<secs.length;s++){
+    var sec=prep(secs[s]), solo=secs[s].hasAttribute("data-solo");
+    sec.className="sec";
+    if(!body) newSheet();
+    var before=body.children.length;
+    body.appendChild(sec);
+    var hgt=sec.offsetHeight;
+    if(!solo&&hgt<SOLO){
+      /* short section: shares the sheet if it still fits, otherwise moves as a whole */
+      if(before&&body.offsetHeight>CAP){ newSheet(); body.appendChild(sec); }
+      continue;
+    }
+    /* own sheet(s) */
+    if(before){ newSheet(); body.appendChild(sec); }
+    if(sec.offsetHeight>CAP){
+      var atoms=atomsOf(sec), start=0, wrap=sec;
+      while(start<atoms.length){
+        var end=start+1; fill(wrap,atoms,start,end);
+        while(end<atoms.length){ fill(wrap,atoms,start,end+1); if(wrap.offsetHeight>CAP)break; end++; }
+        if(end<atoms.length){
+          /* never leave a heading alone at the bottom of a sheet */
+          var cut=end; while(cut-1>start&&atoms[cut-1].stick)cut--;
+          if(cut>start&&!(cut-1===start&&atoms[start].stick)) end=cut;
+          fill(wrap,atoms,start,end);
+        }
+        start=end;
+        if(start<atoms.length){ newSheet(); wrap=document.createElement("div"); wrap.className="sec"; body.appendChild(wrap); }
+      }
+    }
+    body=null;   /* next section starts on a fresh sheet */
+  }
+  /* footer with page number on every sheet */
+  var total=sheets.length+(cov?1:0);
+  sheets.forEach(function(sh,i){
+    if(!sh.querySelector(".sheet-body").children.length){ sh.remove(); return; }
+    var f=document.createElement("div"); f.className="sheet-foot";
+    f.innerHTML=wmark()+esc(foot)+" &nbsp;·&nbsp; "+(i+1+(cov?1:0))+" / "+total;
+    sh.appendChild(f);
+  });
+  document.body.classList.add("print-sheets");
+  _printBuilt=Date.now();
+  return true;
+}
+function preparePrint(){ try{ if(Date.now()-_printBuilt<1500&&document.body.classList.contains("print-sheets"))return; buildPrintDoc(); }catch(e){ document.body.classList.remove("print-sheets"); } }
+try{ window.addEventListener("beforeprint",preparePrint); }catch(e){}
 function docFootText(){return ((S.band.name||"").trim()? (S.band.name.trim()+" · ") : "")+(S.band.subtitle||L("subtitle_default"))+(t(S.band.version)?(" · "+S.band.version.trim()):"");}
 /* PDF layout: sections follow each other on the same sheet. A section that fits on one sheet gets .keep, so the
    browser moves it to the next sheet as a whole instead of cutting it; longer sections flow across sheets. */
@@ -2339,7 +2453,7 @@ function bakeCover(cb){
   img.onerror=done;
   img.src=S.band.cover;
 }
-function pageBlock(title,inner){return `<div class="page"><h2 class="sec-h">${esc(title)}</h2>${inner}${wmark()}</div>`;}
+function pageBlock(title,inner,solo){return `<div class="page"${solo?` data-solo="1"`:""}><h2 class="sec-h">${esc(title)}</h2>${inner}${wmark()}</div>`;}
 /* logo size + position on the cover */
 function logoStyle(){
   const sz={s:"50px",m:"80px",l:"130px"}[S.band.logoSize||"m"]||"80px";
