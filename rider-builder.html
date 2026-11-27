@@ -274,8 +274,14 @@
   table.grid tbody tr:nth-child(even) td{background:#faf8f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cover-accent{width:46px;height:3px;background:var(--clay);margin:0 0 26px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   /* Front-page photo cover (Pro): full-bleed image with an automatic dark scrim + light text */
-  .doc-cover.has-cover{background-size:cover;background-position:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .doc-cover.has-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,13,11,.45) 0%,rgba(14,13,11,.30) 38%,rgba(14,13,11,.80) 100%);z-index:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .doc-cover.has-cover{overflow:hidden}
+  /* The photo is a real <img>. Once ready it is swapped for one flat JPEG with the dark scrim baked in (see bakeCover):
+     a see-through gradient over a photo comes out as a solid black box in PDFs saved from Safari / iOS. */
+  .cover-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;display:block;max-width:none}
+  .cover-scrim{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;background:linear-gradient(180deg,rgba(14,13,11,.45) 0%,rgba(14,13,11,.30) 38%,rgba(14,13,11,.80) 100%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* On screen the sections wrapper is invisible; in print it is a table whose header/footer repeat as page margins */
+  table.flow,table.flow>tbody,table.flow>tbody>tr,table.flow>tbody>tr>td{display:block;padding:0;border:0;margin:0;width:auto}
+  table.flow>thead,table.flow>tfoot{display:none}
   .doc-cover.has-cover .cover-head,.doc-cover.has-cover .doc-qr,.doc-cover.has-cover .wmark{position:relative;z-index:1}
   .doc-cover.has-cover .doc-band{color:#fff}
   .doc-cover.has-cover .doc-title{color:rgba(255,255,255,.9);border-top-color:rgba(255,255,255,.55)}
@@ -464,9 +470,27 @@
     .topbar,.editor,.ai-box,.mobile-tabs,.modal-bg{display:none!important}
     .layout{display:block;height:auto}
     .preview-wrap{display:block!important;padding:0;background:#fff;overflow:visible}
-    .page{box-shadow:none;margin:0;max-width:100%;padding:0;page-break-after:always;page-break-inside:auto}
-    .page:last-child{page-break-after:auto}
-    .doc-cover{height:calc(297mm - 36mm);min-height:0;max-height:calc(297mm - 36mm);padding:0;overflow:hidden;box-sizing:border-box;page-break-after:always;page-break-inside:avoid;break-inside:avoid}
+    /* Paper margin is 0 so the cover can run to the paper edge; the sections get their margins from the
+       repeating header/footer of table.flow (top/bottom) and its cell padding (left/right). */
+    #preview{zoom:1!important}
+    html,body{background:#fff!important}
+    .page,#preview .page{box-shadow:none;margin:0 0 11mm;max-width:100%;width:auto;min-height:0;padding:0;overflow:visible;page-break-after:auto;page-break-inside:auto}
+    #preview .page:last-child{margin-bottom:0}
+    /* a section that fits on one sheet is never cut in two; a longer one simply flows on */
+    .page.keep{page-break-inside:avoid;break-inside:avoid}
+    h2.sec-h{page-break-after:avoid;break-after:avoid}
+    #preview .page:not(.doc-cover)::after{display:none}
+    body.free #preview .page:not(.doc-cover):not(:last-child) .wmark{display:none}
+    table.flow{display:table;width:100%;border-collapse:collapse;border-spacing:0}
+    table.flow>thead{display:table-header-group}
+    table.flow>tfoot{display:table-footer-group}
+    table.flow>tbody{display:table-row-group}
+    table.flow>tbody>tr{display:table-row}
+    table.flow>tbody>tr>td{display:table-cell;padding:0 16mm}
+    table.flow>thead td,table.flow>tfoot td{padding:0 16mm;border:0}
+    .flow-top{height:16mm}
+    .flow-bot{height:16mm;box-sizing:border-box;padding-top:7mm;font-family:var(--display);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;overflow:hidden;white-space:nowrap}
+    .doc-cover,#preview .doc-cover{width:210mm;max-width:none;height:296.6mm;min-height:0;max-height:296.6mm;margin:0;padding:22mm 18mm 18mm;overflow:hidden;box-sizing:border-box;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid}
     .doc-qr img{width:64px;height:64px}
     /* long input list: never split a row, repeat the header on each printed page */
     table.grid{page-break-inside:auto}
@@ -477,7 +501,7 @@
     .doc li,.drink-cols>div,.contact-grid>div{page-break-inside:avoid;break-inside:avoid}
     .doc ul{page-break-inside:auto}
     .doc p{orphans:2;widows:2}
-    @page{size:A4;margin:16mm}
+    @page{size:A4;margin:0}
   }
 </style>
 </head>
@@ -929,8 +953,10 @@ function printRider(){
   document.title=(nm?nm+" — ":"")+sub;
   var restore=function(){ document.title=prev; };
   try{ window.addEventListener("afterprint",function h(){ restore(); window.removeEventListener("afterprint",h); }); }catch(e){}
-  window.print();
-  setTimeout(restore,4000);
+  try{ markKeepSections(); }catch(e){}
+  var go=function(){ window.print(); setTimeout(restore,4000); };
+  /* cover photo still being flattened (only right after picking one): wait for it, so the PDF never gets the layered version */
+  if(S.band.cover&&PRO&&!(_coverBake.url&&_coverBake.key===coverKey())) bakeCover(go); else go();
 }
 function exportPDF(){
   var seen=false; try{seen=localStorage.getItem("rr_pdf_upsell")==="1";}catch(e){}
@@ -2096,7 +2122,8 @@ function downscaleDataURL(src,max,q,cb){try{
   img.onerror=()=>cb(src);img.src=src;
 }catch(e){cb(src);}}
 /* Move the cover photo up/down so the important part (e.g. the head) stays in frame */
-function setCoverPos(v){ setPath('band.coverPos',v); var c=document.querySelector('#preview .doc-cover.has-cover'); if(c)c.style.backgroundPosition='center '+v+'%'; if(typeof saveLocal==='function')saveLocal(); }
+var _coverPosT=0;
+function setCoverPos(v){ setPath('band.coverPos',v); refreshCoverMedia(); clearTimeout(_coverPosT); _coverPosT=setTimeout(function(){bakeCover();},250); if(typeof saveLocal==='function')saveLocal(); }
 
 /* ===================== Top menu (mobile overflow) ===================== */
 function toggleTopMenu(e){if(e){e.stopPropagation();}var m=document.getElementById("topMenu");if(m)m.classList.toggle("open");}
@@ -2106,13 +2133,14 @@ document.addEventListener("click",function(e){var m=document.getElementById("top
 /* ===================== Preview ===================== */
 function renderPreview(){
   document.documentElement.style.setProperty("--accent",S.band.accent||"#1a1a1a");
-  document.documentElement.style.setProperty("--docfoot",JSON.stringify(((S.band.name||"").trim()? (S.band.name.trim()+" · ") : "")+(S.band.subtitle||L("subtitle_default"))+(t(S.band.version)?(" · "+S.band.version.trim()):"")));
+  document.documentElement.style.setProperty("--docfoot",JSON.stringify(docFootText()));
   let h="";
   /* cover */
   const shareU=shareToken?(location.origin+location.pathname+"?share="+shareToken):null;
   const qrD=shareU?qrDataURL(shareU):null;
   const hasCover=!!(S.band.cover&&PRO);
-  h+=`<div class="page doc-cover${hasCover?" has-cover":""}"${hasCover?` style="background-image:url('${S.band.cover}');background-position:center ${S.band.coverPos!=null?S.band.coverPos:50}%"`:""}>
+  h+=`<div class="page doc-cover${hasCover?" has-cover":""}">
+    ${hasCover?`<span class="cover-media">${coverMediaHTML()}</span>`:""}
     <div class="cover-head">
     <div class="cover-accent"></div>
     ${S.band.logo?`<img class="doc-logo-img" src="${S.band.logo}" style="${logoStyle()}">`:""}
@@ -2236,19 +2264,23 @@ function renderPreview(){
   if(t(DL.safety)) dl2+=`<h3 class="sub-h">${L("sub_safety")}</h3>${bulletize(DL.safety)}`;
   if(t(DL.media)) dl2+=`<h3 class="sub-h">${L("sub_media")}</h3>${bulletize(DL.media)}`;
   /* ---- assemble: general → technical (plot, inputs, backline, other, lights) → hospitality ---- */
-  if(gen) h+=pageBlock(L("sec_general"),gen);
-  if(plot) h+=pageBlock(L("sec_stageplot"),plot);
-  if(inp) h+=pageBlock(L("sec_inputlist"),inp);
-  if(aux) h+=pageBlock(L("sec_aux"),aux);
-  if(bl) h+=pageBlock(L("sec_backline"),bl);
-  if(tc) h+=pageBlock(L("sec_technical"),tc);
-  if(li) h+=pageBlock(L("sec_lights"),li);
-  if(pr) h+=pageBlock(L("sec_prod"),pr);
-  if(hp) h+=pageBlock(L("sec_hospitality"),hp);
-  if(pk) h+=pageBlock(L("sec_park"),pk);
-  if(dl2) h+=pageBlock(L("sec_deal"),dl2);
+  let body="";
+  if(gen) body+=pageBlock(L("sec_general"),gen);
+  if(plot) body+=pageBlock(L("sec_stageplot"),plot);
+  if(inp) body+=pageBlock(L("sec_inputlist"),inp);
+  if(aux) body+=pageBlock(L("sec_aux"),aux);
+  if(bl) body+=pageBlock(L("sec_backline"),bl);
+  if(tc) body+=pageBlock(L("sec_technical"),tc);
+  if(li) body+=pageBlock(L("sec_lights"),li);
+  if(pr) body+=pageBlock(L("sec_prod"),pr);
+  if(hp) body+=pageBlock(L("sec_hospitality"),hp);
+  if(pk) body+=pageBlock(L("sec_park"),pk);
+  if(dl2) body+=pageBlock(L("sec_deal"),dl2);
+  if(body) h+=`<table class="flow"><thead><tr><td><div class="flow-top"></div></td></tr></thead><tfoot><tr><td><div class="flow-bot">${esc(docFootText())}</div></td></tr></tfoot><tbody><tr><td>${body}</td></tr></tbody></table>`;
   $("preview").innerHTML=h;
+  if(hasCover) bakeCover();
   try{ mountPreview3d(); }catch(e){}
+  try{ markKeepSections(); requestAnimationFrame(markKeepSections); }catch(e){}
   saveLocal();
   if(typeof scheduleCloudSave==="function") scheduleCloudSave();
   try{ fitPreview(); requestAnimationFrame(fitPreview); }catch(e){}
@@ -2261,6 +2293,51 @@ function fitPreview(){
   var avail=((wrap&&wrap.clientWidth)||window.innerWidth||360)-24;
   var s=avail/720; if(s>1)s=1; if(s<0.25)s=0.25;
   p.style.zoom=s;
+}
+function docFootText(){return ((S.band.name||"").trim()? (S.band.name.trim()+" · ") : "")+(S.band.subtitle||L("subtitle_default"))+(t(S.band.version)?(" · "+S.band.version.trim()):"");}
+/* PDF layout: sections follow each other on the same sheet. A section that fits on one sheet gets .keep, so the
+   browser moves it to the next sheet as a whole instead of cutting it; longer sections flow across sheets. */
+function markKeepSections(){
+  var secs=document.querySelectorAll("#preview table.flow .page");
+  for(var i=0;i<secs.length;i++){
+    var el=secs[i], w=el.clientWidth, hgt=el.scrollHeight;
+    /* printable area is 178 x 265 mm; compare at the width the section has on screen, with a little slack */
+    var fits=!w||!hgt||(hgt<=w*(265/178)*0.9);
+    el.classList.toggle("keep",fits);
+  }
+}
+/* ---- Cover photo: one flat A4 JPEG with the dark scrim baked in ---- */
+var _coverBake={key:"",url:"",busy:""};
+function coverKey(){var c=S.band.cover||"";return c.length+":"+c.slice(-40)+":"+(S.band.coverPos!=null?S.band.coverPos:50);}
+function coverMediaHTML(){
+  if(_coverBake.url&&_coverBake.key===coverKey()) return `<img class="cover-img" src="${_coverBake.url}" alt="">`;
+  return `<img class="cover-img" src="${S.band.cover}" alt="" style="object-position:center ${S.band.coverPos!=null?S.band.coverPos:50}%"><span class="cover-scrim"></span>`;
+}
+function refreshCoverMedia(){var m=document.querySelector("#preview .cover-media");if(m)m.innerHTML=coverMediaHTML();}
+function bakeCover(cb){
+  var key=coverKey();
+  if(_coverBake.key===key&&_coverBake.url){ if(cb)cb(); return; }
+  if(_coverBake.busy===key){ if(cb)(_coverBake.cbs=_coverBake.cbs||[]).push(cb); return; }
+  _coverBake.busy=key; _coverBake.cbs=cb?[cb]:[];
+  var done=function(){ var l=_coverBake.cbs||[]; _coverBake.cbs=[]; if(_coverBake.busy===key)_coverBake.busy=""; l.forEach(function(f){try{f();}catch(e){}}); };
+  var img=new Image();
+  img.onload=function(){
+    try{
+      var W=1448,H=2048, c=document.createElement("canvas"); c.width=W; c.height=H;   /* A4 portrait, ~175 dpi */
+      var x=c.getContext("2d"), pos=(S.band.coverPos!=null?+S.band.coverPos:50)/100;
+      var sc=Math.max(W/img.width,H/img.height), dw=img.width*sc, dh=img.height*sc;
+      x.fillStyle="#0e0d0b"; x.fillRect(0,0,W,H);
+      x.drawImage(img,(W-dw)/2,(H-dh)*pos,dw,dh);
+      var g=x.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,"rgba(14,13,11,.45)"); g.addColorStop(.38,"rgba(14,13,11,.30)"); g.addColorStop(1,"rgba(14,13,11,.80)");
+      x.fillStyle=g; x.fillRect(0,0,W,H);
+      var url=c.toDataURL("image/jpeg",0.88);
+      if(key===coverKey()){ _coverBake.key=key; _coverBake.url=url; refreshCoverMedia(); }
+    }catch(e){}
+    done();
+  };
+  img.onerror=done;
+  img.src=S.band.cover;
 }
 function pageBlock(title,inner){return `<div class="page"><h2 class="sec-h">${esc(title)}</h2>${inner}${wmark()}</div>`;}
 /* logo size + position on the cover */
