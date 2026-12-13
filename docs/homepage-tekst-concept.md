@@ -9,7 +9,7 @@ _Gemarkeerd met ✏️ = nieuw of anders dan nu. Geen markering = blijft zoals h
 
 **Label:** Voor tourende muzikanten & bands
 
-✏️ **Kop:** Een professionele show begint al bij de voorbereiding.
+✏️ **Kop:** Een professionele show begint al bij de rider. (EN: A professional show starts with a good rider.)
 
 ✏️ **Ondertitel:**
 Verkeerde mics klaar, geen DI waar er één moet staan, stress bij de load-in. Vaak begint dat bij de rider. Hier bouw je er in een kwartier een die klopt: stageplot, inputlijst, nette PDF. In vijf talen.
@@ -134,6 +134,6 @@ Knop: Stuur feedback
 - De pagina zet ik op Nederlands als hoofdtaal (nu staat hij technisch op Engels).
 
 ## Besloten (13 dec 2026)
-- Hero-kop: "Een professionele show begint al bij de voorbereiding."
+- Hero-kop: "Een professionele show begint al bij de rider. (EN: A professional show starts with a good rider.)"
 - Band-kaart helemaal weg tot hij er is.
 - Nederlands wordt de hoofdtaal van de pagina.
