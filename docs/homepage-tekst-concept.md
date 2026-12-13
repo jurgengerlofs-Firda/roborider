@@ -9,7 +9,7 @@ _Gemarkeerd met ✏️ = nieuw of anders dan nu. Geen markering = blijft zoals h
 
 **Label:** Voor tourende muzikanten & bands
 
-**Kop:** Eén strakke rider. *Nooit meer heen-en-weer* met het podium.
+✏️ **Kop:** Een professionele show begint al bij de voorbereiding.
 
 ✏️ **Ondertitel:**
 Verkeerde mics klaar, geen DI waar er één moet staan, stress bij de load-in. Vaak begint dat bij de rider. Hier bouw je er in een kwartier een die klopt: stageplot, inputlijst, nette PDF. In vijf talen.
@@ -100,10 +100,7 @@ _(weg: het aparte blok "Alles wat een rider nodig heeft" met 6 kaartjes; alles s
 - Steun een onafhankelijke tool
 - Knop: Pro kopen
 
-**Band · binnenkort** ✏️ _(weg: €15/mnd en "Deelbare zaal-links", die laatste bestaat al voor iedereen)_
-- Meerdere tours en bezettingen
-- Versiehistorie
-- Knop: Hou me op de hoogte
+✏️ _(Band-kaart weg tot hij er is)_
 
 **Kleine regel:** Gratis te gebruiken, met een klein watermerk op de export. Met Pro haal je dat weg.
 
@@ -136,6 +133,7 @@ Knop: Stuur feedback
 - Paginatitel en zoekmachine-omschrijving blijven, maar "in any language" wordt "in five languages".
 - De pagina zet ik op Nederlands als hoofdtaal (nu staat hij technisch op Engels).
 
-## Twee kleine vragen
-1. **Band-kaart:** "Meerdere tours en bezettingen" overlapt met Pro's "Onbeperkt opgeslagen riders". Wil je de Band-kaart helemaal weg tot hij er is? Mijn advies: ja, twee kaarten is rustiger.
-2. **Hoofdtaal Nederlands:** bezoekers uit het buitenland krijgen dan eerst Nederlands tot hun browser het omzet. Akkoord? Mijn advies: ja, de site wisselt al automatisch op browsertaal.
+## Besloten (13 dec 2026)
+- Hero-kop: "Een professionele show begint al bij de voorbereiding."
+- Band-kaart helemaal weg tot hij er is.
+- Nederlands wordt de hoofdtaal van de pagina.
