@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RoboRider · Build a pro rider in minutes</title>
-<meta name="description" content="RoboRider builds a clean, professional technical &amp; hospitality rider, with a drag-and-drop stage plot, input list and polished PDF export. Free, in any language.">
+<title>RoboRider · Build a professional rider for your band</title>
+<meta name="description" content="Build a technical &amp; hospitality rider for your band in fifteen minutes: stage plot, input list and a clean PDF. Free, in five languages.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="RoboRider · Build a pro rider in minutes">
-<meta property="og:description" content="A clean technical & hospitality rider with a drag-and-drop stage plot, input list and PDF export. Free, for touring musicians.">
+<meta property="og:title" content="RoboRider · Build a professional rider for your band">
+<meta property="og:description" content="A technical &amp; hospitality rider with stage plot, input list and PDF. Free, for touring musicians.">
 <meta property="og:url" content="https://roborider.nl/">
 <meta property="og:image" content="https://roborider.nl/roborider-og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RoboRider · Build a pro rider in minutes">
-<meta name="twitter:description" content="A clean technical & hospitality rider with a drag-and-drop stage plot, input list and PDF export. Free, for touring musicians.">
+<meta name="twitter:title" content="RoboRider · Build a professional rider for your band">
+<meta name="twitter:description" content="A technical &amp; hospitality rider with stage plot, input list and PDF. Free, for touring musicians.">
 <meta name="twitter:image" content="https://roborider.nl/roborider-og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,6 +78,11 @@
   .hero-stage-cap a{color:var(--ink);white-space:nowrap}
   @media(max-width:820px) and (orientation:portrait){.hero-stage{margin-top:40px}.hero-stage-view{aspect-ratio:4/3}}
   .badge{display:inline-block;background:none;color:var(--clay-text);font-family:var(--display);font-weight:400;font-size:10px;letter-spacing:3px;text-transform:uppercase;padding:0;margin-bottom:30px}
+  .hero-alt{display:inline-block;margin-top:16px;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .hero-quote{max-width:520px;margin:22px auto 0;font-family:var(--display);font-weight:300;font-size:17px;line-height:1.45;color:var(--ink)}
+  .hero-quote span{display:block;margin-top:6px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  .show-auto{max-width:640px;margin:0 0 26px;padding:16px 18px;border-left:2px solid var(--clay);background:var(--bg);line-height:1.55}
+  .show-close{margin:22px 0 0;color:var(--soft);line-height:1.55}
   .note{font-size:11px;letter-spacing:1px;color:var(--muted);margin-top:22px;text-transform:uppercase;font-family:var(--display)}
   /* sections */
   section{padding:96px 0}
@@ -209,8 +214,8 @@
   <div class="wrap" style="padding:40px 30px;text-align:center">
     <h1 style="font-size:32px;margin:0 0 14px">RoboRider</h1>
     <p style="max-width:520px;margin:0 auto 24px;line-height:1.6">
-      Build a technical &amp; hospitality rider for your band in minutes — stage plot, input list, hospitality and a clean PDF export.
-      Free to use. This page needs JavaScript enabled to show the full homepage, but the tool itself works the same either way.
+      Build a technical &amp; hospitality rider for your band: stage plot, input list, hospitality and a clean PDF.
+      Free to use. Turn on JavaScript to see the full homepage.
     </p>
     <a class="btn primary" href="rider-builder.html">Open the builder</a>
   </div>
@@ -250,9 +255,10 @@
   <p class="sub" data-i="hero_sub"></p>
   <div class="cta">
     <a class="btn pop" href="rider-builder.html" data-i="hero_cta1">Build my rider for free</a>
-    <a class="btn outline" href="rider-builder.html?demo=1" data-i="hero_sample">See a sample rider</a>
-  </div>
+    </div>
+  <a class="hero-alt" href="rider-builder.html?demo=1" data-i="hero_sample"></a>
   <div class="note" data-i="hero_note"></div>
+  <p class="hero-quote" data-i="founder_short"></p>
   <!-- live 3D stage (stage3d.js, loaded when it scrolls into view; removed again if WebGL is unavailable) -->
   <div class="hero-stage" id="heroStage">
     <div class="hero-stage-view" id="hero3d"></div>
@@ -260,21 +266,8 @@
   </div>
 </div></header>
 
-<section class="showcase"><div class="wrap">
-  <h2 class="sec" data-i="show_h"></h2>
-  <p class="lead" data-i="show_lead"></p>
-  <div class="send-grid">
-    <div class="send-item"><div class="sn">01</div><h3 data-i="send1_h"></h3><p data-i="send1_p"></p></div>
-    <div class="send-item"><div class="sn">02</div><h3 data-i="send2_h"></h3><p data-i="send2_p"></p></div>
-    <div class="send-item"><div class="sn">03</div><h3 data-i="send3_h"></h3><p data-i="send3_p"></p></div>
-    <div class="send-item"><div class="sn">04</div><h3 data-i="send4_h"></h3><p data-i="send4_p"></p></div>
-    <div class="send-item"><div class="sn">05</div><h3 data-i="send5_h"></h3><p data-i="send5_p"></p></div>
-    <div class="send-item"><div class="sn">06</div><h3 data-i="send6_h"></h3><p data-i="send6_p"></p></div>
-    <div class="send-item"><div class="sn">07</div><h3 data-i="send7_h"></h3><p data-i="send7_p"></p></div>
-    <div class="send-item"><div class="sn">08</div><h3 data-i="send8_h"></h3><p data-i="send8_p"></p></div>
-  </div>
-  <a class="btn outline sm" href="rider-builder.html?demo=1" data-i="show_cta" style="margin-top:24px;display:inline-block"></a>
-</div></section>
+
+
 
 <section class="oldnew"><div class="wrap">
   <h2 class="sec" data-i="on_h"></h2>
@@ -291,17 +284,22 @@
   </div>
 </div></section>
 
-<section id="features"><div class="wrap">
-  <h2 class="sec" data-i="feat_h"></h2>
-  <p class="lead" data-i="feat_lead"></p>
-  <div class="grid">
-    <div class="card"><div class="ic" aria-hidden="true">🤖</div><h3 data-i="f1_h"></h3><p data-i="f1_p"></p></div>
-    <div class="card"><div class="ic" aria-hidden="true">🎚️</div><h3 data-i="f2_h"></h3><p data-i="f2_p"></p></div>
-    <div class="card"><div class="ic" aria-hidden="true">🍽️</div><h3 data-i="f3_h"></h3><p data-i="f3_p"></p></div>
-    <div class="card"><div class="ic" aria-hidden="true">🌍</div><h3 data-i="f4_h"></h3><p data-i="f4_p"></p></div>
-    <div class="card"><div class="ic" aria-hidden="true">📄</div><h3 data-i="f5_h"></h3><p data-i="f5_p"></p></div>
-    <div class="card"><div class="ic" aria-hidden="true">⚡</div><h3 data-i="f6_h"></h3><p data-i="f6_p"></p></div>
+<section class="showcase"><div class="wrap">
+  <h2 class="sec" data-i="show_h"></h2>
+  <p class="lead" data-i="show_lead"></p>
+  <p class="show-auto" data-i="show_auto"></p>
+  <div class="send-grid">
+    <div class="send-item"><div class="sn">01</div><h3 data-i="send1_h"></h3><p data-i="send1_p"></p></div>
+    <div class="send-item"><div class="sn">02</div><h3 data-i="send2_h"></h3><p data-i="send2_p"></p></div>
+    <div class="send-item"><div class="sn">03</div><h3 data-i="send3_h"></h3><p data-i="send3_p"></p></div>
+    <div class="send-item"><div class="sn">04</div><h3 data-i="send4_h"></h3><p data-i="send4_p"></p></div>
+    <div class="send-item"><div class="sn">05</div><h3 data-i="send5_h"></h3><p data-i="send5_p"></p></div>
+    <div class="send-item"><div class="sn">06</div><h3 data-i="send6_h"></h3><p data-i="send6_p"></p></div>
+    <div class="send-item"><div class="sn">07</div><h3 data-i="send7_h"></h3><p data-i="send7_p"></p></div>
+    <div class="send-item"><div class="sn">08</div><h3 data-i="send8_h"></h3><p data-i="send8_p"></p></div>
   </div>
+  <p class="show-close" data-i="show_close"></p>
+  <a class="btn outline sm" href="rider-builder.html?demo=1" data-i="show_cta" style="margin-top:24px;display:inline-block"></a>
 </div></section>
 
 <section style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
@@ -324,36 +322,17 @@
       <a class="btn outline" href="rider-builder.html" data-i="p1_cta"></a>
     </div>
     <div class="plan feat">
-      <span class="tag" data-i="p2_tag"></span>
       <h3 data-i="p2_h"></h3><div class="amt">€29<small> <span data-i="p2_per">once</span></small></div>
       <div class="p2val" data-i="p2_val"></div>
       <ul><li data-i="p2_1"></li><li data-i="p2_2"></li><li data-i="p2_3"></li><li data-i="p2_4"></li></ul>
       <a class="btn primary" id="p2btn" href="#feedback" data-i="p2_cta"></a>
     </div>
-    <div class="plan" style="display:none">
-      <h3 data-i="p3_h"></h3><div class="amt">€15<small> /mo</small></div>
-      <ul><li data-i="p3_1"></li><li data-i="p3_2"></li><li data-i="p3_3"></li></ul>
-      <a class="btn outline" id="p3btn" href="#feedback" data-i="p3_cta"></a>
-    </div>
   </div>
   <p class="note" style="text-align:center" data-i="price_note"></p>
 </div></section>
 
-<section class="founder"><div class="wrap">
-  <blockquote class="founder-q" data-i="founder_q"></blockquote>
-  <p class="founder-by" data-i="founder_by"></p>
-</div></section>
 
-<section id="testiSection" style="display:none"><div class="wrap">
-  <h2 class="sec" data-i="testi_h"></h2>
-  <div class="grid" id="testiGrid"></div>
-</div></section>
 
-<section id="guides"><div class="wrap">
-  <h2 class="sec" data-i="guides_h"></h2>
-  <p class="lead" data-i="guides_lead"></p>
-  <div class="grid" id="guidesGrid"></div>
-</div></section>
 
 <section class="faq"><div class="wrap">
   <h2 class="sec" data-i="faq_h"></h2>
@@ -364,6 +343,17 @@
     <details><summary data-i="faq_q4"></summary><p data-i="faq_a4"></p></details>
     <details><summary data-i="faq_q5"></summary><p data-i="faq_a5"></p></details>
   </div>
+</div></section>
+
+<section id="guides"><div class="wrap">
+  <h2 class="sec" data-i="guides_h"></h2>
+  <p class="lead" data-i="guides_lead"></p>
+  <div class="grid" id="guidesGrid"></div>
+</div></section>
+
+<section id="testiSection" style="display:none"><div class="wrap">
+  <h2 class="sec" data-i="testi_h"></h2>
+  <div class="grid" id="testiGrid"></div>
 </div></section>
 
 <section id="feedback"><div class="wrap">
@@ -385,19 +375,22 @@ const EMAIL="jurgen.gerlofs@gmail.com";
 const CHECKOUT_URL="https://roborider.lemonsqueezy.com/checkout/buy/fe73b9c7-5498-4c4c-8cb6-8c2104fc57f4";
 const T={
  en:{
+  founder_short:"“The tool I wish I'd had: everything in one place, easy to tweak per show.” <span>Jurgen · musician &amp; maker</span>",
+  show_auto:"<strong>Paste your old rider, the rest fills itself in.</strong> Or describe your setup in a few sentences. The sections, the input list and a first stage plot are there right away.",
+  show_close:"A clean A4 with your logo and colour, in English, Dutch, German, French or Spanish. One click switches the whole rider.",
   nav_try:"Open the builder",
   hero_badge:"For touring musicians & bands",
-  hero_h:"One clean rider. <em>No more back-and-forth</em> with the venue.",
-  hero_sub:"Wrong mics ready, no DI where you need one, stress at load-in. Nine times out of ten it started with the rider. Build one that's right in fifteen minutes: stage plot, input list, a clean PDF. In any language.",
+  hero_h:"A professional show starts with the preparation.",
+  hero_sub:"Wrong mics set up, no DI where you need one, stress at load-in. It often starts with the rider. Build one that's right in fifteen minutes: stage plot, input list, a clean PDF. In five languages.",
   hero_cta1:"Build my rider for free",
   hero_cta2:"See how it works",
-  hero_sample:"See a sample rider",
-  show_h:"This is what you'll send",
-  show_lead:"Everything a venue wants to know, in one clean PDF. Here's what goes in:",
+  hero_sample:"or take a look at a sample rider first →",
+  show_h:"What goes in your rider",
+  show_lead:"Everything a venue wants to know, in one PDF. Including the part other tools skip.",
   show_cta:"Open this in the builder",
   on_h:"Still sending that old Word doc?", on_lead:"Your show starts before you walk in. If the right gear is set, you get a calm soundcheck. If not, you're fixing it during changeover.",
   on_old_h:"The old way", on_old1:"A Word file from years ago, with someone else's stage plot", on_old2:"Input list and stage plot never quite match", on_old3:"Every change is another attachment in an ever-longer mail thread", on_old4:"The venue prints an outdated version on show day",
-  on_new_h:"With RoboRider", on_new1:"Drag-and-drop stage plot that matches your input list", on_new2:"Auto-numbered channels and monitor outputs", on_new3:"One share link with QR code, so the venue always sees the latest version", on_new4:"A clean PDF, in five languages",
+  on_new_h:"With RoboRider", on_new1:"A stage plot that matches your input list", on_new2:"Channels and monitor outputs number themselves", on_new3:"One share link with QR code, so the venue always sees the latest version", on_new4:"A clean PDF, in five languages",
   p2_val:"Less than one broken soundcheck",
   hv_band:"YOUR BAND NAME", hv_plot_t:"Stage plot", hv_input_t:"Input list", hv_out_t:"Outputs", hv_front:"Audience / front of stage",
   send1_h:"General &amp; contacts", send1_p:"Band name, logo and accent colour, your tour manager and FOH contacts, travelling party and guest list.",
@@ -426,15 +419,15 @@ const T={
   f6_p:"Add a full drum kit input list, standard PA/FOH/monitor text or a dressing-room block in one click.",
   how_h:"From zero to sent in three steps",
   how_lead:"No manual needed.",
-  s1_h:"Describe or paste",
-  s1_p:"Type your setup or drop in your existing rider. It's structured for you automatically.",
+  s1_h:"Paste or describe",
+  s1_p:"Drop in your existing rider or type your setup. It gets organised for you.",
   s2_h:"Tweak & draw",
-  s2_p:"Adjust the details, draw your stage plot, pick your language and colours.",
+  s2_p:"Adjust the details, draw your stage plot, pick language and colour.",
   s3_h:"Export & send",
-  s3_p:"Download a clean PDF and send it to the venue. Reuse it for the next show.",
+  s3_p:"Download the PDF or send the share link. Next show? Reuse it.",
   price_h:"Simple pricing",
   price_lead:"Start free. Pay when you tour enough to need it.",
-  p1_h:"Free", p1_1:"Full builder + stage plot", p1_2:"Smart auto-fill", p1_3:"PDF with watermark", p1_4:"Free account · 1 saved rider", p1_cta:"Start free",
+  p1_h:"Free", p1_1:"Full builder + stage plot", p1_2:"Paste your old rider, the rest fills itself in", p1_3:"PDF with a small watermark", p1_4:"Free account · 1 saved rider", p1_cta:"Start free",
   p2_tag:"Most popular", p2_h:"Pro", p2_1:"Watermark-free PDF exports", p2_2:"Unlimited saved riders", p2_3:"Priority email support", p2_4:"Support an indie tool", p2_per:"once", p2_cta:"Get Pro",
   p3_h:"Band", p3_1:"Multiple riders & tours", p3_2:"Shareable venue links", p3_3:"Version history", p3_cta:"Coming soon",
   price_note:"Free to use, with a small watermark on exports. Go Pro to remove it.",
@@ -453,19 +446,22 @@ const T={
   faq_q5:"Which languages?", faq_a5:"The whole rider switches between English, Dutch, German, French and Spanish with one click."
  },
  nl:{
+  founder_short:"“De tool die ik zelf had willen hebben: alles op één plek, per show aan te passen.” <span>Jurgen · muzikant &amp; maker</span>",
+  show_auto:"<strong>Plak je oude rider, de rest vult zich in.</strong> Of beschrijf je setup in een paar zinnen. De secties, de inputlijst en een eerste stageplot staan er dan al.",
+  show_close:"Strakke A4 met je logo en kleur, in Nederlands, Engels, Duits, Frans of Spaans. Eén klik wisselt de hele rider van taal.",
   nav_try:"Open de tool",
   hero_badge:"Voor tourende muzikanten & bands",
-  hero_h:"Eén strakke rider. <em>Nooit meer heen-en-weer</em> met het podium.",
-  hero_sub:"Verkeerde mics klaar, geen DI waar er één moet staan, stress bij de load-in. Negen van de tien keer begon dat bij de rider. Hier bouw je er in een kwartier een die klopt: stageplot, inputlijst, nette PDF. In elke taal.",
+  hero_h:"Een professionele show begint al bij de voorbereiding.",
+  hero_sub:"Verkeerde mics klaar, geen DI waar er één moet staan, stress bij de load-in. Vaak begint dat bij de rider. Hier bouw je er in een kwartier een die klopt: stageplot, inputlijst, nette PDF. In vijf talen.",
   hero_cta1:"Maak gratis mijn rider",
   hero_cta2:"Bekijk hoe het werkt",
-  hero_sample:"Bekijk een voorbeeldrider",
-  show_h:"Dit is wat je verstuurt",
-  show_lead:"Alles wat een zaal wil weten, in één nette PDF. Dit zit erin:",
+  hero_sample:"of bekijk eerst een voorbeeldrider →",
+  show_h:"Wat er in je rider komt",
+  show_lead:"Alles wat een zaal wil weten, in één PDF. Het deel dat andere tools overslaan zit er ook in.",
   show_cta:"Open dit in de builder",
   on_h:"Stuur je nog dat oude Word-bestand?", on_lead:"Je show begint voordat je binnen bent. Staat het juiste klaar, dan heb je een rustige soundcheck. Zo niet, dan mag jij het regelen tijdens de changeover.",
   on_old_h:"De oude manier", on_old1:"Een Word-bestand van jaren terug, met het stageplot van iemand anders", on_old2:"Inputlijst en stageplot kloppen nét niet met elkaar", on_old3:"Elke wijziging is een nieuwe bijlage in een steeds langere mailthread", on_old4:"Het podium print op showdag een verouderde versie",
-  on_new_h:"Met RoboRider", on_new1:"Drag-and-drop stageplot dat klopt met je inputlijst", on_new2:"Automatisch genummerde kanalen en monitor-outputs", on_new3:"Eén deel-link met QR-code, de zaal ziet altijd de nieuwste versie", on_new4:"Een nette PDF, in vijf talen",
+  on_new_h:"Met RoboRider", on_new1:"Stageplot dat klopt met je inputlijst", on_new2:"Kanalen en monitor-outputs nummeren zichzelf", on_new3:"Eén deel-link met QR-code: de zaal ziet altijd de nieuwste versie", on_new4:"Een nette PDF, in vijf talen",
   p2_val:"Minder dan één verpeste soundcheck",
   hv_band:"JOUW BANDNAAM", hv_plot_t:"Stageplot", hv_input_t:"Inputlijst", hv_out_t:"Outputs", hv_front:"Publiek / voorkant podium",
   send1_h:"Algemeen &amp; contacten", send1_p:"Bandnaam, logo en accentkleur, je tourmanager- en FOH-contacten, reisgezelschap en gastenlijst.",
@@ -494,15 +490,15 @@ const T={
   f6_p:"Voeg een volledige drum-inputlijst, standaard PA/FOH/monitor-tekst of een kleedkamerblok toe in één klik.",
   how_h:"Van nul tot verstuurd in drie stappen",
   how_lead:"Geen handleiding nodig.",
-  s1_h:"Beschrijf of plak",
-  s1_p:"Typ je setup of plak je bestaande rider. Het wordt automatisch voor je gestructureerd.",
+  s1_h:"Plak of beschrijf",
+  s1_p:"Zet je bestaande rider erin of typ je setup. Hij wordt voor je geordend.",
   s2_h:"Bijschaven & tekenen",
-  s2_p:"Pas de details aan, teken je stageplot, kies je taal en kleuren.",
+  s2_p:"Pas de details aan, teken je stageplot, kies taal en kleur.",
   s3_h:"Exporteer & verstuur",
-  s3_p:"Download een nette PDF en stuur 'm naar de zaal. Hergebruik 'm voor de volgende show.",
+  s3_p:"Download de PDF of stuur de deel-link. Volgende show? Hergebruik 'm.",
   price_h:"Simpele prijzen",
   price_lead:"Begin gratis. Betaal als je genoeg tourt om het nodig te hebben.",
-  p1_h:"Gratis", p1_1:"Volledige builder + stageplot", p1_2:"Slim automatisch invullen", p1_3:"PDF met watermerk", p1_4:"Gratis account · 1 opgeslagen rider", p1_cta:"Gratis starten",
+  p1_h:"Gratis", p1_1:"Volledige builder + stageplot", p1_2:"Plak je oude rider, de rest vult zich in", p1_3:"PDF met klein watermerk", p1_4:"Gratis account · 1 opgeslagen rider", p1_cta:"Gratis starten",
   p2_tag:"Populairst", p2_h:"Pro", p2_1:"Export zonder watermerk", p2_2:"Onbeperkt opgeslagen riders", p2_3:"Voorrang bij support", p2_4:"Steun een onafhankelijke tool", p2_per:"eenmalig", p2_cta:"Pro kopen",
   p3_h:"Band", p3_1:"Meerdere riders & tours", p3_2:"Deelbare zaal-links", p3_3:"Versiehistorie", p3_cta:"Binnenkort",
   price_note:"Gratis te gebruiken, met een klein watermerk op de export. Met Pro haal je dat weg.",
@@ -521,19 +517,22 @@ const T={
   faq_q5:"Welke talen?", faq_a5:"De hele rider schakelt met één klik tussen Engels, Nederlands, Duits, Frans en Spaans."
  },
  de:{
+  founder_short:"„Das Tool, das ich selbst gern gehabt hätte: alles an einem Ort, für jede Show anpassbar.“ <span>Jurgen · Musiker &amp; Macher</span>",
+  show_auto:"<strong>Füge deinen alten Rider ein, der Rest füllt sich von selbst.</strong> Oder beschreibe dein Setup in ein paar Sätzen. Die Abschnitte, die Inputliste und ein erster Bühnenplan stehen dann schon.",
+  show_close:"Ein sauberes A4 mit deinem Logo und deiner Farbe, auf Deutsch, Englisch, Niederländisch, Französisch oder Spanisch. Ein Klick wechselt die Sprache des ganzen Riders.",
   nav_try:"Tool öffnen",
   hero_badge:"Für tourende Musiker & Bands",
-  hero_h:"Ein sauberer Rider. <em>Kein Hin und Her</em> mehr mit der Location.",
-  hero_sub:"Falsche Mikros bereit, keine DI wo eine hingehört, Stress beim Load-in. In neun von zehn Fällen fing das beim Rider an. Hier baust du in einer Viertelstunde einen, der stimmt: Bühnenplan, Inputliste, sauberes PDF. In jeder Sprache.",
+  hero_h:"Eine professionelle Show beginnt schon bei der Vorbereitung.",
+  hero_sub:"Falsche Mikros bereit, keine DI, wo eine hingehört, Stress beim Load-in. Oft fängt das beim Rider an. Hier baust du in einer Viertelstunde einen, der stimmt: Bühnenplan, Inputliste, sauberes PDF. In fünf Sprachen.",
   hero_cta1:"Meinen Rider gratis erstellen",
   hero_cta2:"So funktioniert's",
-  hero_sample:"Beispiel-Rider ansehen",
-  show_h:"Das verschickst du",
-  show_lead:"Keine Anleitung nötig.",
+  hero_sample:"oder sieh dir zuerst einen Beispiel-Rider an →",
+  show_h:"Was in deinen Rider kommt",
+  show_lead:"Alles, was eine Location wissen will, in einem PDF. Auch der Teil, den andere Tools auslassen.",
   show_cta:"Im Builder öffnen",
   on_h:"Verschickst du noch die alte Word-Datei?", on_lead:"Deine Show beginnt, bevor du drin bist. Steht das Richtige bereit, hast du einen ruhigen Soundcheck. Wenn nicht, darfst du es beim Changeover selbst regeln.",
   on_old_h:"Der alte Weg", on_old1:"Eine Word-Datei von vor Jahren, mit dem Bühnenplan von jemand anderem", on_old2:"Inputliste und Bühnenplan passen nie ganz zusammen", on_old3:"Jede Änderung ist ein neuer Anhang in einem immer längeren Mail-Thread", on_old4:"Die Location druckt am Showtag eine veraltete Version",
-  on_new_h:"Mit RoboRider", on_new1:"Drag-and-drop-Bühnenplan, der zur Inputliste passt", on_new2:"Automatisch nummerierte Kanäle und Monitor-Outputs", on_new3:"Ein Teilen-Link mit QR-Code, die Location sieht immer die neueste Version", on_new4:"Ein sauberes PDF, in fünf Sprachen",
+  on_new_h:"Mit RoboRider", on_new1:"Bühnenplan, der zu deiner Inputliste passt", on_new2:"Kanäle und Monitor-Outputs nummerieren sich selbst", on_new3:"Ein Teilen-Link mit QR-Code, die Location sieht immer die neueste Version", on_new4:"Ein sauberes PDF, in fünf Sprachen",
   p2_val:"Weniger als ein geplatzter Soundcheck",
   hv_band:"DEIN BANDNAME", hv_plot_t:"Bühnenplan", hv_input_t:"Inputliste", hv_out_t:"Outputs", hv_front:"Publikum / Bühnenvorderkante",
   send1_h:"Allgemein &amp; Kontakte", send1_p:"Bandname, Logo und Akzentfarbe, deine Tourmanager- und FOH-Kontakte, Reisegruppe und Gästeliste.",
@@ -562,15 +561,15 @@ const T={
   f6_p:"Füge eine komplette Drum-Inputliste, Standard-PA/FOH/Monitor-Text oder einen Garderoben-Block mit einem Klick hinzu.",
   how_h:"In drei Schritten von null bis verschickt",
   how_lead:"Gemacht dafür, wie Touren wirklich laufen.",
-  s1_h:"Beschreiben oder einfügen",
-  s1_p:"Tippe dein Setup oder füge deinen bestehenden Rider ein. Er wird automatisch für dich strukturiert.",
+  s1_h:"Einfügen oder beschreiben",
+  s1_p:"Füge deinen bestehenden Rider ein oder tippe dein Setup. Es wird für dich geordnet.",
   s2_h:"Anpassen & zeichnen",
-  s2_p:"Passe die Details an, zeichne deinen Stageplan, wähle Sprache und Farben.",
+  s2_p:"Passe die Details an, zeichne deinen Bühnenplan, wähle Sprache und Farbe.",
   s3_h:"Exportieren & senden",
-  s3_p:"Lade ein sauberes PDF herunter und schicke es an die Venue. Für die nächste Show wiederverwenden.",
+  s3_p:"Lade das PDF herunter oder schick den Link. Nächste Show? Einfach wiederverwenden.",
   price_h:"Einfache Preise",
   price_lead:"Gratis starten. Zahlen, wenn du genug tourst, um es zu brauchen.",
-  p1_h:"Gratis", p1_1:"Voller Builder + Stageplan", p1_2:"Intelligentes Auto-Ausfüllen", p1_3:"PDF mit Wasserzeichen", p1_4:"Kostenloses Konto · 1 gespeicherter Rider", p1_cta:"Gratis starten",
+  p1_h:"Gratis", p1_1:"Voller Builder + Stageplan", p1_2:"Alten Rider einfügen, der Rest füllt sich von selbst", p1_3:"PDF mit kleinem Wasserzeichen", p1_4:"Kostenloses Konto · 1 gespeicherter Rider", p1_cta:"Gratis starten",
   p2_tag:"Am beliebtesten", p2_h:"Pro", p2_1:"PDF-Export ohne Wasserzeichen", p2_2:"Unbegrenzt gespeicherte Rider", p2_3:"Bevorzugter Support", p2_4:"Unterstütze ein Indie-Tool", p2_per:"einmalig", p2_cta:"Pro holen",
   p3_h:"Band", p3_1:"Mehrere Rider & Touren", p3_2:"Teilbare Venue-Links", p3_3:"Versionsverlauf", p3_cta:"Bald verfügbar",
   price_note:"Kostenlos nutzbar, mit kleinem Wasserzeichen beim Export. Mit Pro entfernst du es.",
@@ -589,19 +588,22 @@ const T={
   faq_q5:"Welche Sprachen?", faq_a5:"Der ganze Rider wechselt mit einem Klick zwischen Englisch, Niederländisch, Deutsch, Französisch und Spanisch."
  },
  fr:{
+  founder_short:"« L'outil que j'aurais aimé avoir : tout au même endroit, facile à adapter pour chaque concert. » <span>Jurgen · musicien &amp; créateur</span>",
+  show_auto:"<strong>Colle ton ancien rider, le reste se remplit tout seul.</strong> Ou décris ton setup en quelques phrases. Les sections, la liste d'entrées et un premier plan de scène sont déjà là.",
+  show_close:"Un A4 propre avec ton logo et ta couleur, en français, anglais, néerlandais, allemand ou espagnol. Un clic change la langue de tout le rider.",
   nav_try:"Ouvrir l'outil",
   hero_badge:"Pour musiciens & groupes en tournée",
-  hero_h:"Un rider impeccable. <em>Fini les allers-retours</em> avec la salle.",
-  hero_sub:"Mauvais micros préparés, pas de DI là où il en faut une, stress au load-in. Neuf fois sur dix, ça a commencé par le rider. Ici tu en construis un qui tient la route en un quart d'heure : plan de scène, liste d'entrées, PDF propre. Dans toutes les langues.",
+  hero_h:"Un concert professionnel commence dès la préparation.",
+  hero_sub:"Mauvais micros préparés, pas de DI là où il en faut une, stress au load-in. Souvent, tout commence par le rider. Ici tu en construis un qui tient la route en un quart d'heure : plan de scène, liste d'entrées, PDF propre. En cinq langues.",
   hero_cta1:"Créer mon rider gratuitement",
   hero_cta2:"Voir comment ça marche",
-  hero_sample:"Voir un exemple de rider",
-  show_h:"Voici ce que vous enverrez",
-  show_lead:"Pas besoin de mode d'emploi.",
+  hero_sample:"ou jette d'abord un œil à un exemple de rider →",
+  show_h:"Ce que contient ton rider",
+  show_lead:"Tout ce qu'une salle veut savoir, dans un seul PDF. Y compris la partie que les autres outils oublient.",
   show_cta:"Ouvrir ceci dans l'outil",
   on_h:"Tu envoies encore ce vieux fichier Word ?", on_lead:"Ton concert commence avant que tu entres. Si le bon matériel est prêt, tu as une balance tranquille. Sinon, c'est toi qui règles ça pendant le changement de plateau.",
   on_old_h:"L'ancienne méthode", on_old1:"Un fichier Word d'il y a des années, avec le plan de scène de quelqu'un d'autre", on_old2:"Liste d'entrées et plan de scène ne concordent jamais tout à fait", on_old3:"Chaque changement, c'est une pièce jointe de plus dans un fil de mails toujours plus long", on_old4:"La salle imprime une version périmée le jour du concert",
-  on_new_h:"Avec RoboRider", on_new1:"Plan de scène en glisser-déposer, cohérent avec ta liste d'entrées", on_new2:"Canaux et sorties retours numérotés automatiquement", on_new3:"Un lien de partage avec QR code, la salle voit toujours la dernière version", on_new4:"Un PDF propre, en cinq langues",
+  on_new_h:"Avec RoboRider", on_new1:"Un plan de scène qui correspond à ta liste d'entrées", on_new2:"Les canaux et sorties retours se numérotent tout seuls", on_new3:"Un lien de partage avec QR code, la salle voit toujours la dernière version", on_new4:"Un PDF propre, en cinq langues",
   p2_val:"Moins cher qu'une balance ratée",
   hv_band:"NOM DU GROUPE", hv_plot_t:"Plan de scène", hv_input_t:"Liste des entrées", hv_out_t:"Sorties", hv_front:"Public / devant de scène",
   send1_h:"Général &amp; contacts", send1_p:"Nom du groupe, logo et couleur d'accent, tes contacts tour manager et façade, équipe en tournée et liste d'invités.",
@@ -630,15 +632,15 @@ const T={
   f6_p:"Ajoutez une liste d'entrées batterie complète, un texte PA/FOH/retours standard ou un bloc loge en un clic.",
   how_h:"De zéro à envoyé en trois étapes",
   how_lead:"Pensé pour la réalité des tournées.",
-  s1_h:"Décrivez ou collez",
-  s1_p:"Tapez votre setup ou collez votre rider existant. Il est structuré automatiquement pour vous.",
+  s1_h:"Colle ou décris",
+  s1_p:"Colle ton rider existant ou tape ton setup. Tout est rangé pour toi.",
   s2_h:"Ajustez & dessinez",
-  s2_p:"Affinez les détails, dessinez votre plan de scène, choisissez votre langue et vos couleurs.",
+  s2_p:"Ajuste les détails, dessine ton plan de scène, choisis langue et couleur.",
   s3_h:"Exportez & envoyez",
-  s3_p:"Téléchargez un PDF propre et envoyez-le à la salle. Réutilisez-le pour le prochain concert.",
+  s3_p:"Télécharge le PDF ou envoie le lien de partage. Prochain concert ? Réutilise-le.",
   price_h:"Tarifs simples",
   price_lead:"Commencez gratuitement. Payez quand vous tournez assez pour en avoir besoin.",
-  p1_h:"Gratuit", p1_1:"Builder complet + plan de scène", p1_2:"Remplissage auto intelligent", p1_3:"PDF avec filigrane", p1_4:"Compte gratuit · 1 rider enregistré", p1_cta:"Commencer gratuitement",
+  p1_h:"Gratuit", p1_1:"Builder complet + plan de scène", p1_2:"Colle ton ancien rider, le reste se remplit tout seul", p1_3:"PDF avec un petit filigrane", p1_4:"Compte gratuit · 1 rider enregistré", p1_cta:"Commencer gratuitement",
   p2_tag:"Le plus populaire", p2_h:"Pro", p2_1:"Export PDF sans filigrane", p2_2:"Riders enregistrés illimités", p2_3:"Support prioritaire", p2_4:"Soutiens un outil indépendant", p2_per:"une fois", p2_cta:"Obtenir Pro",
   p3_h:"Groupe", p3_1:"Plusieurs riders & tournées", p3_2:"Liens partageables pour les salles", p3_3:"Historique des versions", p3_cta:"Bientôt",
   price_note:"Gratuit, avec un petit filigrane sur l'export. Passe à Pro pour le retirer.",
@@ -657,19 +659,22 @@ const T={
   faq_q5:"Quelles langues ?", faq_a5:"Tout le rider bascule entre anglais, néerlandais, allemand, français et espagnol en un clic."
  },
  es:{
+  founder_short:"«La herramienta que me habría gustado tener: todo en un sitio, fácil de ajustar para cada show.» <span>Jurgen · músico y creador</span>",
+  show_auto:"<strong>Pega tu rider antiguo, el resto se rellena solo.</strong> O describe tu setup en unas frases. Las secciones, la lista de entradas y un primer plano de escenario ya están ahí.",
+  show_close:"Un A4 limpio con tu logo y tu color, en español, inglés, neerlandés, alemán o francés. Un clic cambia el idioma de todo el rider.",
   nav_try:"Abrir la herramienta",
   hero_badge:"Para músicos y bandas de gira",
-  hero_h:"Un rider impecable. <em>Se acabaron las idas y vueltas</em> con la sala.",
-  hero_sub:"Micros equivocados, ninguna DI donde hace falta, estrés en el load-in. Nueve de cada diez veces empezó por el rider. Aquí montas uno que cuadra en un cuarto de hora: plano de escenario, lista de entradas, PDF limpio. En cualquier idioma.",
+  hero_h:"Un show profesional empieza ya en la preparación.",
+  hero_sub:"Micros equivocados, ninguna DI donde hace falta, estrés en el load-in. A menudo empieza por el rider. Aquí montas uno que cuadra en un cuarto de hora: plano de escenario, lista de entradas, PDF limpio. En cinco idiomas.",
   hero_cta1:"Crear mi rider gratis",
   hero_cta2:"Ver cómo funciona",
-  hero_sample:"Ver un rider de ejemplo",
-  show_h:"Esto es lo que enviarás",
-  show_lead:"Sin manual.",
+  hero_sample:"o mira primero un rider de ejemplo →",
+  show_h:"Lo que va en tu rider",
+  show_lead:"Todo lo que una sala quiere saber, en un solo PDF. Incluida la parte que otras herramientas se saltan.",
   show_cta:"Abrir esto en la herramienta",
   on_h:"¿Sigues enviando ese viejo Word?", on_lead:"Tu show empieza antes de que entres. Si lo correcto está listo, tienes una prueba de sonido tranquila. Si no, te toca arreglarlo durante el cambio.",
   on_old_h:"La vieja manera", on_old1:"Un archivo de Word de hace años, con el plano de escenario de otra banda", on_old2:"La lista de entradas y el plano nunca cuadran del todo", on_old3:"Cada cambio es otro adjunto en un hilo de correos cada vez más largo", on_old4:"La sala imprime una versión desactualizada el día del show",
-  on_new_h:"Con RoboRider", on_new1:"Plano de escenario de arrastrar y soltar que cuadra con tu lista de entradas", on_new2:"Canales y salidas de monitor numerados automáticamente", on_new3:"Un enlace con código QR, la sala siempre ve la última versión", on_new4:"Un PDF limpio, en cinco idiomas",
+  on_new_h:"Con RoboRider", on_new1:"Un plano de escenario que cuadra con tu lista de entradas", on_new2:"Los canales y las salidas de monitor se numeran solos", on_new3:"Un enlace con código QR, la sala siempre ve la última versión", on_new4:"Un PDF limpio, en cinco idiomas",
   p2_val:"Menos que una prueba de sonido perdida",
   hv_band:"NOMBRE DE BANDA", hv_plot_t:"Plano de escenario", hv_input_t:"Lista de entradas", hv_out_t:"Salidas", hv_front:"Público / frente del escenario",
   send1_h:"General y contactos", send1_p:"Nombre de banda, logo y color de acento, tus contactos de tour manager y FOH, equipo de gira y lista de invitados.",
@@ -698,15 +703,15 @@ const T={
   f6_p:"Añade una lista de entradas de batería completa, texto estándar de PA/FOH/monitores o un bloque de camerino en un clic.",
   how_h:"De cero a enviado en tres pasos",
   how_lead:"Hecho para cómo funcionan las giras de verdad.",
-  s1_h:"Describe o pega",
-  s1_p:"Escribe tu setup o pega tu rider existente. Se estructura automáticamente por ti.",
+  s1_h:"Pega o describe",
+  s1_p:"Pega tu rider actual o escribe tu setup. Se ordena solo.",
   s2_h:"Ajusta y dibuja",
-  s2_p:"Ajusta los detalles, dibuja tu plano de escenario, elige idioma y colores.",
+  s2_p:"Ajusta los detalles, dibuja tu plano de escenario, elige idioma y color.",
   s3_h:"Exporta y envía",
-  s3_p:"Descarga un PDF limpio y envíalo a la sala. Reutilízalo para el próximo concierto.",
+  s3_p:"Descarga el PDF o envía el enlace. ¿Próximo show? Reutilízalo.",
   price_h:"Precios sencillos",
   price_lead:"Empieza gratis. Paga cuando gires lo suficiente para necesitarlo.",
-  p1_h:"Gratis", p1_1:"Builder completo + plano de escenario", p1_2:"Autocompletado inteligente", p1_3:"PDF con marca de agua", p1_4:"Cuenta gratuita · 1 rider guardado", p1_cta:"Empezar gratis",
+  p1_h:"Gratis", p1_1:"Builder completo + plano de escenario", p1_2:"Pega tu rider antiguo, el resto se rellena solo", p1_3:"PDF con una pequeña marca de agua", p1_4:"Cuenta gratuita · 1 rider guardado", p1_cta:"Empezar gratis",
   p2_tag:"Más popular", p2_h:"Pro", p2_1:"Exportación PDF sin marca de agua", p2_2:"Riders guardados ilimitados", p2_3:"Soporte prioritario", p2_4:"Apoya una herramienta indie", p2_per:"una vez", p2_cta:"Conseguir Pro",
   p3_h:"Banda", p3_1:"Varios riders y giras", p3_2:"Enlaces para salas compartibles", p3_3:"Historial de versiones", p3_cta:"Próximamente",
   price_note:"Gratis, con una pequeña marca de agua en la exportación. Hazte Pro para quitarla.",
@@ -737,7 +742,7 @@ const TESTIMONIALS=[
 function setLang(l){
   document.querySelectorAll(".lang button").forEach(b=>b.classList.remove("on"));
   document.getElementById("lg-"+l).classList.add("on");
-  document.documentElement.lang=l;curLang=l;
+  document.documentElement.lang=l;curLang=l;try{localStorage.setItem("rr_lang",l);}catch(e){}
   const d=T[l];
   document.querySelectorAll("[data-i]").forEach(el=>{const k=el.getAttribute("data-i");if(d[k]!==undefined)el.innerHTML=d[k];});
   const g=(GUIDES[l]||GUIDES.en); const gg=document.getElementById("guidesGrid");
@@ -748,10 +753,12 @@ function setLang(l){
   document.getElementById("fbMail").href="mailto:"+EMAIL+"?subject="+subj;
   document.getElementById("footMail").href="mailto:"+EMAIL;
   const live=CHECKOUT_URL.indexOf("REPLACE")<0;
-  const p2=document.getElementById("p2btn"),p3=document.getElementById("p3btn");
-  if(p2)p2.href=live?CHECKOUT_URL:"#feedback"; if(p3)p3.href="#feedback";
+  const p2=document.getElementById("p2btn");
+  if(p2)p2.href=live?CHECKOUT_URL:"#feedback";
 }
-setLang("en");
+(function(){var k=null;try{k=localStorage.getItem("rr_lang");}catch(e){}
+  if(!T[k])k="en";
+  setLang(k);})();
 </script>
 <script>
 /* Scroll-reveal for section content — reveals once, respects prefers-reduced-motion via the .reveal CSS rule above (which already shows content immediately, so this JS just becomes a no-op observer there). */
