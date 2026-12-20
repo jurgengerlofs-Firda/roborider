@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riders | RoboRider</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="roborider-favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1b1a17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1b1a17;--soft:#56544d;--muted:#6b665d;--hair:#ded9ce;--bg:#f3f1ec;--card:#fff;--clay:#9a7257;--font:'Inter',-apple-system,sans-serif;--display:'Jost',-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  main{max-width:640px;margin:0 auto;padding:56px 24px 40px}
+  .kicker{font-family:var(--display);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--clay);margin:0 0 10px}
+  h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;margin:0 0 8px}
+  .intro{color:var(--soft);font-size:15px;margin:0 0 30px}
+  .list{display:flex;flex-direction:column;gap:12px}
+  .item{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--hair);padding:18px 20px;text-decoration:none;color:var(--ink);transition:border-color .15s}
+  .item:hover,.item:focus-visible{border-color:var(--ink)}
+  .item .txt{flex:1;min-width:0}
+  .item .lbl{font-family:var(--display);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--clay);display:block;margin-bottom:2px}
+  .item .ttl{font-family:var(--display);font-weight:500;font-size:18px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .upd{font-size:12px;color:var(--muted)}
+  .item .go{font-family:var(--display);font-size:10px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--ink);padding:8px 12px;white-space:nowrap}
+  .msg{color:var(--soft);font-size:15px}
+  footer{max-width:640px;margin:0 auto;padding:20px 24px 50px;font-size:12px;color:var(--muted)}
+  footer a{color:var(--ink)}
+  @media(max-width:520px){h1{font-size:32px}.item{padding:16px}.item .go{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker" id="kicker"></p>
+  <h1 id="title"></h1>
+  <p class="intro" id="intro"></p>
+  <div class="list" id="list" aria-live="polite"></div>
+</main>
+<footer><span id="made"></span> <a href="index.html">roborider.nl</a></footer>
+<script>
+/* Public band page: lists the riders an account put on it (rpc get_band_page), each linking to its live share view. */
+(function(){
+  var SUPABASE_URL="https://pjrwxylxgjipgxyimmdj.supabase.co";
+  var SUPABASE_ANON_KEY="sb_publishable_nE4gTwS14iIIiOeZRZhxAA_ASBNu2gd";
+  var T={
+    en:{kicker:"Technical & hospitality riders",intro:"Pick the rider for your show. Each one is always the latest version.",open:"Open",updated:"Updated",loading:"Loading…",empty:"There are no riders on this page yet.",bad:"This band page doesn't exist (anymore).",made:"Riders made with",fallback:"Riders"},
+    nl:{kicker:"Technische & hospitality riders",intro:"Kies de rider voor jullie show. Elke rider is altijd de nieuwste versie.",open:"Openen",updated:"Bijgewerkt",loading:"Laden…",empty:"Er staan nog geen riders op deze pagina.",bad:"Deze bandpagina bestaat niet (meer).",made:"Riders gemaakt met",fallback:"Riders"},
+    de:{kicker:"Technische & Hospitality-Rider",intro:"Wähle den Rider für eure Show. Jeder ist immer die neueste Version.",open:"Öffnen",updated:"Aktualisiert",loading:"Lädt…",empty:"Auf dieser Seite sind noch keine Rider.",bad:"Diese Bandseite gibt es nicht (mehr).",made:"Rider erstellt mit",fallback:"Rider"},
+    fr:{kicker:"Riders techniques & hospitalité",intro:"Choisis le rider de ton concert. Chacun est toujours la dernière version.",open:"Ouvrir",updated:"Mis à jour",loading:"Chargement…",empty:"Il n'y a pas encore de rider sur cette page.",bad:"Cette page de groupe n'existe pas (ou plus).",made:"Riders créés avec",fallback:"Riders"},
+    es:{kicker:"Riders técnicos y de hospitalidad",intro:"Elige el rider para tu show. Cada uno es siempre la última versión.",open:"Abrir",updated:"Actualizado",loading:"Cargando…",empty:"Todavía no hay riders en esta página.",bad:"Esta página de banda no existe (o ya no existe).",made:"Riders hechos con",fallback:"Riders"}
+  };
+  var lang=(navigator.language||"en").slice(0,2); if(!T[lang]) lang="en";
+  var t=T[lang]; document.documentElement.lang=lang;
+  var $=function(id){return document.getElementById(id);};
+  $("kicker").textContent=t.kicker; $("made").textContent=t.made;
+  var list=$("list");
+  function msg(text){ list.textContent=""; var p=document.createElement("p"); p.className="msg"; p.textContent=text; list.appendChild(p); }
+  var m=location.search.match(/[?&]b=([^&]+)/);
+  if(!m){ $("title").textContent=t.fallback; msg(t.bad); return; }
+  msg(t.loading);
+  fetch(SUPABASE_URL+"/rest/v1/rpc/get_band_page",{method:"POST",headers:{"apikey":SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({token:decodeURIComponent(m[1])})})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(rows){
+      if(!rows||!rows.length){ $("title").textContent=t.fallback; msg(t.empty); return; }
+      var name=(rows[0].page_title||"").trim()||t.fallback;
+      $("title").textContent=name; document.title=name+" · Riders | RoboRider";
+      $("intro").textContent=t.intro;
+      list.textContent="";
+      rows.forEach(function(r){
+        var a=document.createElement("a"); a.className="item"; a.href="rider-builder.html?share="+encodeURIComponent(r.share_id);
+        var box=document.createElement("span"); box.className="txt";
+        if(r.label){ var l=document.createElement("span"); l.className="lbl"; l.textContent=r.label; box.appendChild(l); }
+        var ti=document.createElement("span"); ti.className="ttl"; ti.textContent=r.title||name; box.appendChild(ti);
+        var d=new Date(r.updated_at);
+        if(!isNaN(d.getTime())){ var u=document.createElement("span"); u.className="upd"; u.textContent=t.updated+" "+d.toLocaleDateString(lang,{day:"numeric",month:"short",year:"numeric"}); box.appendChild(u); }
+        var go=document.createElement("span"); go.className="go"; go.textContent=t.open+" →";
+        a.appendChild(box); a.appendChild(go); list.appendChild(a);
+      });
+      try{ if(window.goatcounter&&window.goatcounter.count) window.goatcounter.count({path:"ev/band_page_view",title:"band_page_view",event:true}); }catch(e){}
+    })
+    .catch(function(){ $("title").textContent=t.fallback; msg(t.bad); });
+})();
+</script>
+<script data-goatcounter="https://roborider.goatcounter.com/count" async src="//gc.zgo.org/count.js"></script>
+</body>
+</html>

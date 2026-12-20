@@ -313,6 +313,10 @@
   .modal-bg.open{display:flex}
   .modal{background:var(--bg);border-radius:0;width:min(960px,97vw);max-height:95vh;display:flex;flex-direction:column;overflow:hidden}
   .modal-head{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--hair);flex-wrap:wrap}
+  .band-box{margin-top:18px;border-top:1px solid var(--hair);padding-top:14px}
+  .band-box h4{font-family:var(--display);font-weight:500;font-size:15px;margin:0 0 4px;color:var(--ink)}
+  .band-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--soft)}
+  .band-row input[type=text]{flex:1;min-width:120px;padding:5px 8px;font-size:12px}
   .pro-feats{list-style:none;margin:0 0 18px;padding:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
   .pro-feats li{position:relative;padding:4px 0 4px 24px}
   .pro-feats li::before{content:"✓";position:absolute;left:2px;top:4px;color:var(--clay);font-weight:600}
@@ -726,6 +730,19 @@ body.shared .preview-wrap{max-width:900px;margin:0 auto;}
           <button class="btn primary" id="acctSaveBtn" onclick="cloudSaveCurrent()" style="flex:0 0 auto"></button>
         </div>
         <div id="acctList" style="margin-top:16px"></div>
+        <div id="bandBox" class="band-box" style="display:none">
+          <h4 id="bandHead"></h4>
+          <p id="bandIntro" class="hint"></p>
+          <div id="bandPro">
+            <label class="fld" id="bandTitleLbl" for="bandTitle"></label>
+            <input type="text" id="bandTitle" style="width:100%" onchange="bandSaveTitle()">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn primary" style="padding:7px 14px;font-size:11px" id="bandCopyBtn" onclick="bandCopyLink()"></button>
+              <a class="btn ghost" style="padding:7px 12px;font-size:11px" id="bandOpenBtn" target="_blank" rel="noopener"></a>
+            </div>
+          </div>
+          <button class="btn ghost" style="padding:7px 12px;font-size:11px;border:1px solid var(--clay);color:var(--clay);display:none" id="bandUpBtn" onclick="closeAcctModal();openProModal()"></button>
+        </div>
         <div style="margin-top:18px;border-top:1px solid var(--hair);padding-top:14px">
           <button class="btn ghost" id="acctLogoutBtn" onclick="signOut()"></button>
         </div>
@@ -1174,12 +1191,18 @@ Object.assign(I18N.nl,{
   help_11:"Afspraken en veiligheid: aansprakelijkheid, en afspraken over foto, video en interviews."});
 Object.assign(I18N.en,{pu_title:"Before you export",pu_body:"You're on the free plan, so your PDF carries a small RoboRider watermark. Go Pro (€29 once, no subscription) to remove it, edit your stage in 3D, add a cover photo and save unlimited riders.",pu_go:"Export anyway"});
 Object.assign(I18N.nl,{pu_title:"Voordat je exporteert",pu_body:"Je zit op het gratis plan, dus je PDF krijgt een klein RoboRider-watermerk. Word Pro (eenmalig €29, geen abonnement) om het te verwijderen, je podium in 3D te bewerken, een coverfoto toe te voegen en onbeperkt riders op te slaan.",pu_go:"Toch exporteren"});
+/* Band page */
+Object.assign(I18N.en,{band_head:"Band page",band_intro:"One link with all your riders: full band, acoustic, promo. Tick a rider above to put it on the page. The page always shows the latest saved version, so you never have to resend it.",band_intro_free:"With Pro you get one link with all your riders on it (full band, acoustic, promo), always up to date.",band_title:"Name on the page",band_copy:"Copy band page link",band_open:"Open page",band_on:"On band page",band_label_ph:"Label, e.g. Acoustic",band_copied:"Band page link copied.",band_saved:"Saved."});
+Object.assign(I18N.nl,{band_head:"Bandpagina",band_intro:"Eén link met al je riders: volledige band, akoestisch, promo. Vink hierboven een rider aan om hem op de pagina te zetten. De pagina toont altijd de laatst opgeslagen versie, dus je hoeft nooit opnieuw te sturen.",band_intro_free:"Met Pro krijg je één link met al je riders (volledige band, akoestisch, promo), altijd up-to-date.",band_title:"Naam op de pagina",band_copy:"Link naar bandpagina kopiëren",band_open:"Pagina openen",band_on:"Op bandpagina",band_label_ph:"Label, bijv. Akoestisch",band_copied:"Link naar bandpagina gekopieerd.",band_saved:"Opgeslagen."});
+Object.assign(I18N.de,{band_head:"Bandseite",band_intro:"Ein Link mit all deinen Ridern: volle Band, akustisch, Promo. Hake oben einen Rider an, um ihn auf die Seite zu setzen. Die Seite zeigt immer die zuletzt gespeicherte Version, du musst also nie neu schicken.",band_intro_free:"Mit Pro bekommst du einen Link mit all deinen Ridern (volle Band, akustisch, Promo), immer aktuell.",band_title:"Name auf der Seite",band_copy:"Link zur Bandseite kopieren",band_open:"Seite öffnen",band_on:"Auf der Bandseite",band_label_ph:"Label, z. B. Akustisch",band_copied:"Link zur Bandseite kopiert.",band_saved:"Gespeichert."});
+Object.assign(I18N.fr,{band_head:"Page du groupe",band_intro:"Un seul lien avec tous tes riders : groupe complet, acoustique, promo. Coche un rider ci-dessus pour l'ajouter à la page. La page montre toujours la dernière version enregistrée, plus besoin de renvoyer.",band_intro_free:"Avec Pro, tu as un seul lien avec tous tes riders (groupe complet, acoustique, promo), toujours à jour.",band_title:"Nom sur la page",band_copy:"Copier le lien de la page",band_open:"Ouvrir la page",band_on:"Sur la page du groupe",band_label_ph:"Libellé, p. ex. Acoustique",band_copied:"Lien de la page copié.",band_saved:"Enregistré."});
+Object.assign(I18N.es,{band_head:"Página de la banda",band_intro:"Un solo enlace con todos tus riders: banda completa, acústico, promo. Marca un rider arriba para ponerlo en la página. La página muestra siempre la última versión guardada, así que no tienes que reenviarlo.",band_intro_free:"Con Pro tienes un solo enlace con todos tus riders (banda completa, acústico, promo), siempre actualizado.",band_title:"Nombre en la página",band_copy:"Copiar enlace de la página",band_open:"Abrir página",band_on:"En la página de la banda",band_label_ph:"Etiqueta, p. ej. Acústico",band_copied:"Enlace de la página copiado.",band_saved:"Guardado."});
 /* Pro benefits list in the Pro window */
-Object.assign(I18N.en,{pro_feats:"No watermark on your PDF|Edit your stage plot in 3D|Full-page cover photo|Unlimited saved riders|Unlimited AI polish and translation",pro_once_note:"Pay once, keep it. No subscription."});
-Object.assign(I18N.nl,{pro_feats:"Geen watermerk op je PDF|Je stageplot in 3D bewerken|Coverfoto over de hele voorpagina|Onbeperkt riders opslaan|Onbeperkt AI-polish en vertalen",pro_once_note:"Eén keer betalen, voor altijd. Geen abonnement."});
-Object.assign(I18N.de,{pro_feats:"Kein Wasserzeichen im PDF|Bühnenplan in 3D bearbeiten|Ganzseitiges Titelfoto|Unbegrenzt Rider speichern|Unbegrenzt KI-Feinschliff und Übersetzung",pro_once_note:"Einmal zahlen, für immer. Kein Abo."});
-Object.assign(I18N.fr,{pro_feats:"Pas de filigrane sur ton PDF|Modifier ton plan de scène en 3D|Photo de couverture pleine page|Riders enregistrés illimités|Retouche et traduction IA illimitées",pro_once_note:"Un seul paiement, pour toujours. Sans abonnement."});
-Object.assign(I18N.es,{pro_feats:"Sin marca de agua en tu PDF|Edita tu plano de escenario en 3D|Foto de portada a página completa|Riders guardados ilimitados|Pulido y traducción con IA ilimitados",pro_once_note:"Pagas una vez, para siempre. Sin suscripción."});
+Object.assign(I18N.en,{pro_feats:"No watermark on your PDF|Edit your stage plot in 3D|Full-page cover photo|Unlimited saved riders|One band page link for all your riders|Unlimited AI polish and translation",pro_once_note:"Pay once, keep it. No subscription."});
+Object.assign(I18N.nl,{pro_feats:"Geen watermerk op je PDF|Je stageplot in 3D bewerken|Coverfoto over de hele voorpagina|Onbeperkt riders opslaan|Eén bandpagina-link voor al je riders|Onbeperkt AI-polish en vertalen",pro_once_note:"Eén keer betalen, voor altijd. Geen abonnement."});
+Object.assign(I18N.de,{pro_feats:"Kein Wasserzeichen im PDF|Bühnenplan in 3D bearbeiten|Ganzseitiges Titelfoto|Unbegrenzt Rider speichern|Ein Bandseiten-Link für all deine Rider|Unbegrenzt KI-Feinschliff und Übersetzung",pro_once_note:"Einmal zahlen, für immer. Kein Abo."});
+Object.assign(I18N.fr,{pro_feats:"Pas de filigrane sur ton PDF|Modifier ton plan de scène en 3D|Photo de couverture pleine page|Riders enregistrés illimités|Un lien de page groupe pour tous tes riders|Retouche et traduction IA illimitées",pro_once_note:"Un seul paiement, pour toujours. Sans abonnement."});
+Object.assign(I18N.es,{pro_feats:"Sin marca de agua en tu PDF|Edita tu plano de escenario en 3D|Foto de portada a página completa|Riders guardados ilimitados|Un enlace de página de banda para todos tus riders|Pulido y traducción con IA ilimitados",pro_once_note:"Pagas una vez, para siempre. Sin suscripción."});
 Object.assign(I18N.en,{wiz_mon_both:"Both",wiz_t_both:"Mixed monitoring: some players on wedges, others on in-ears, all mixed from FOH."});
 Object.assign(I18N.nl,{wiz_mon_both:"Beide",wiz_t_both:"Gemengde monitoring: een deel op wedges, een deel op in-ears, alles gemixt vanaf FOH."});
 Object.assign(I18N.de,{wiz_mon_both:"Beides",wiz_t_both:"Gemischtes Monitoring: teils Wedges, teils In-Ears, alles vom FOH gemischt."});
@@ -1390,7 +1413,10 @@ async function refreshRiderList(){
   if(!sb||!user) return null;
   const box=$("acctList"); if(!box) return null;
   try{
-    const {data}=await sb.from("riders").select("id,title,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false});
+    let {data,error}=await sb.from("riders").select("id,title,updated_at,on_page,page_label,share_id").eq("user_id",user.id).order("updated_at",{ascending:false});
+    BAND_OK=!error;
+    if(error){ ({data}=await sb.from("riders").select("id,title,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false})); }
+    bandRenderBox();
     riderCount=(data&&data.length)||0;
     if(!data||!data.length){ box.innerHTML='<p class="hint" style="margin:0">'+esc(L("acct_empty"))+'</p>'; return data; }
     box.innerHTML=data.map(function(r){
@@ -1409,6 +1435,8 @@ async function refreshRiderList(){
           +'<button class="btn ghost" style="padding:6px 10px;font-size:11px" onclick="cloudShare(\''+r.id+'\')">'+esc(L("acct_share"))+'</button>'
           +'<button class="btn ghost" style="padding:6px 10px;font-size:11px;color:#a85a5a" onclick="cloudDelete(\''+r.id+'\')">'+esc(L("acct_delete"))+'</button>'
         +'</div>'
+        +((BAND_OK&&PRO)?'<div class="band-row"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox"'+(r.on_page?' checked':'')+' onchange="bandToggle(\''+r.id+'\',this.checked)"> '+esc(L("band_on"))+'</label>'
+          +(r.on_page?'<input type="text" value="'+esc(r.page_label||"")+'" placeholder="'+esc(L("band_label_ph"))+'" onchange="bandLabel(\''+r.id+'\',this.value)">':'')+'</div>':'')
       +'</div>';
     }).join("");
     return data;
@@ -1514,6 +1542,73 @@ async function cloudShare(id){
     const url=location.origin+location.pathname+"?share="+token;
     try{ await navigator.clipboard.writeText(url); $("acctMsg").textContent=L("acct_share_copied"); }
     catch(_){ prompt(L("acct_share_prompt"), url); }
+  }catch(e){ $("acctMsg").textContent=L("acct_err"); }
+}
+/* ===================== Band page: one public link with several riders ===================== */
+let BAND_OK=false, bandPage=null;
+async function bandLoadProfile(){
+  if(!sb||!user||!BAND_OK) return null;
+  const {data,error}=await sb.from("profiles").select("page_id,page_title").eq("id",user.id).single();
+  if(error) return null;
+  bandPage=data||{}; return bandPage;
+}
+function bandUrl(){ return bandPage&&bandPage.page_id ? location.origin+location.pathname.replace(/[^\/]*$/,"")+"band.html?b="+bandPage.page_id : ""; }
+async function bandRenderBox(){
+  const box=$("bandBox"); if(!box) return;
+  if(!BAND_OK){ box.style.display="none"; return; }
+  box.style.display="block";
+  $("bandHead").textContent=L("band_head");
+  $("bandIntro").textContent=L(PRO?"band_intro":"band_intro_free");
+  $("bandPro").style.display=PRO?"block":"none";
+  $("bandUpBtn").style.display=PRO?"none":"inline-block";
+  $("bandUpBtn").textContent=L("pro_cta");
+  if(!PRO) return;
+  $("bandTitleLbl").textContent=L("band_title");
+  $("bandTitle").placeholder=(S.band&&S.band.name)||"";
+  $("bandCopyBtn").textContent=L("band_copy");
+  $("bandOpenBtn").textContent=L("band_open");
+  await bandLoadProfile();
+  if(bandPage){ $("bandTitle").value=bandPage.page_title||""; }
+  const u=bandUrl(); $("bandOpenBtn").style.display=u?"inline-block":"none"; if(u) $("bandOpenBtn").href=u;
+}
+async function bandEnsurePage(){
+  if(!bandPage) await bandLoadProfile();
+  if(bandPage&&bandPage.page_id) return bandPage.page_id;
+  const token=genToken();
+  const title=(($("bandTitle").value||"").trim())||((S.band&&S.band.name)||"");
+  await sb.from("profiles").update({page_id:token,page_title:title}).eq("id",user.id);
+  bandPage={page_id:token,page_title:title}; return token;
+}
+async function bandSaveTitle(){
+  if(!sb||!user) return;
+  try{ await bandEnsurePage(); const t=($("bandTitle").value||"").trim();
+    await sb.from("profiles").update({page_title:t}).eq("id",user.id); bandPage.page_title=t; $("acctMsg").textContent=L("band_saved"); }
+  catch(e){ $("acctMsg").textContent=L("acct_err"); }
+}
+async function bandToggle(id,on){
+  if(!sb||!user) return;
+  try{
+    const upd={on_page:!!on};
+    if(on){ const {data}=await sb.from("riders").select("share_id").eq("id",id).single();
+      if(!(data&&data.share_id)) upd.share_id=genToken(); }
+    await sb.from("riders").update(upd).eq("id",id);
+    if(on) await bandEnsurePage();
+    track(on?"band_rider_on":"band_rider_off");
+    refreshRiderList();
+  }catch(e){ $("acctMsg").textContent=L("acct_err"); }
+}
+async function bandLabel(id,val){
+  if(!sb||!user) return;
+  try{ await sb.from("riders").update({page_label:(val||"").trim()||null}).eq("id",id); $("acctMsg").textContent=L("band_saved"); }
+  catch(e){ $("acctMsg").textContent=L("acct_err"); }
+}
+async function bandCopyLink(){
+  if(!sb||!user) return;
+  try{
+    await bandEnsurePage(); const u=bandUrl(); track("band_link_copy");
+    $("bandOpenBtn").href=u; $("bandOpenBtn").style.display="inline-block";
+    try{ await navigator.clipboard.writeText(u); $("acctMsg").textContent=L("band_copied"); }
+    catch(_){ prompt(L("acct_share_prompt"), u); }
   }catch(e){ $("acctMsg").textContent=L("acct_err"); }
 }
 async function tryOpenShared(){
