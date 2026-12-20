@@ -58,11 +58,11 @@
   .btn.outline:hover{background:var(--ink);color:var(--bg)}
   .btn.sm{padding:10px 16px}
   /* hero */
-  .hero{background:linear-gradient(180deg,var(--paper2) 0%,var(--bg) 100%);color:var(--ink);padding:120px 0 110px;text-align:center;border-bottom:1px solid var(--hair)}
+  .hero{background:linear-gradient(180deg,var(--paper2) 0%,var(--bg) 100%);color:var(--ink);padding:72px 0 110px;text-align:center;border-bottom:1px solid var(--hair)}
   .hero h1{font-size:72px;line-height:1.02;letter-spacing:.5px;margin:0 0 26px;font-weight:600}
   .hero h1 em{font-style:italic;color:var(--clay)}
   .hero p.sub{font-size:18px;font-weight:400;color:var(--soft);max-width:600px;margin:0 auto 38px;line-height:1.7}
-  .hero-mark{width:200px;max-width:62%;margin:0 auto 30px;display:block;animation:rr-float 5.5s ease-in-out infinite}
+  .hero-mark{width:120px;max-width:40%;margin:0 auto 22px;display:block;animation:rr-float 5.5s ease-in-out infinite}
   .hero-mark .eye{transform-box:fill-box;transform-origin:center;animation:rr-blink 6s ease-in-out infinite}
   @keyframes rr-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   @keyframes rr-blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
@@ -197,7 +197,8 @@
     nav .wrap{flex-wrap:wrap;gap:10px 14px;padding:14px 20px}
     .wrap{padding:0 20px}
     section{padding:60px 0}
-    .hero{padding:80px 0 70px}
+    .hero{padding:36px 0 70px}
+    .hero-mark{width:84px;margin-bottom:16px}
     .hero h1{font-size:38px}
     .hero p.sub{font-size:16px}
     h2.sec{font-size:30px}
@@ -813,7 +814,9 @@ if("IntersectionObserver" in window){
   var dismissed=false;try{dismissed=localStorage.getItem('rr_pwa_hint')==='off';}catch(e){}
   // Only offer install on touch devices (phones/tablets); skip desktop.
   var isTouch=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1);
-  if(standalone||dismissed||!isTouch)return;
+  // Not on the first visit: a first-time visitor should see the headline and the stage, not an install tip.
+  var visits=0;try{visits=(parseInt(localStorage.getItem('rr_visits'),10)||0)+1;localStorage.setItem('rr_visits',String(visits));}catch(e){}
+  if(standalone||dismissed||!isTouch||visits<2)return;
   var pill=document.getElementById('rrInstallPill'),
       txt=document.getElementById('rrPillText'),
       btn=document.getElementById('rrPillBtn'),

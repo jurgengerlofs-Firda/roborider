@@ -38,6 +38,8 @@ gratis gebruikers die 3D zien ook willen ontgrendelen.
 | `plot3d_live_on`, `plot3d_live_off` (één keer) | Live-knop gebruikt |
 | `preview_plot_2d`, `preview_plot_3d` (één keer) | gewisseld in het voorbeeld |
 | `lang_<taal>` (één keer) | taal gewisseld in de builder |
+| `band_rider_on`, `band_rider_off`, `band_link_copy` | rider op de bandpagina gezet of eraf gehaald, link naar bandpagina gekopieerd |
+| `band_page_view` | openbare bandpagina met riders geopend |
 | `plot3d_failed`, `preview3d_failed`, `home_stage_failed` | 3D kon niet starten op dit apparaat |
 
 ## Een telling toevoegen
