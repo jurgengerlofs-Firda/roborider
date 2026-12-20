@@ -313,6 +313,11 @@
   .modal-bg.open{display:flex}
   .modal{background:var(--bg);border-radius:0;width:min(960px,97vw);max-height:95vh;display:flex;flex-direction:column;overflow:hidden}
   .modal-head{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--hair);flex-wrap:wrap}
+  .pro-feats{list-style:none;margin:0 0 18px;padding:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+  .pro-feats li{position:relative;padding:4px 0 4px 24px}
+  .pro-feats li::before{content:"✓";position:absolute;left:2px;top:4px;color:var(--clay);font-weight:600}
+  .pro-feats li.pro-note{padding-left:0;margin-top:8px;font-size:12px;color:var(--muted)}
+  .pro-feats li.pro-note::before{content:none}
   .modal-head .btn{background:none;color:var(--soft);border:none}
   .modal-head .btn:hover{color:var(--ink)}
   .modal-head .btn.primary{background:var(--ink);color:var(--bg);padding:10px 20px}
@@ -649,7 +654,8 @@ body.shared .preview-wrap{max-width:900px;margin:0 auto;}
   <div class="modal" style="max-width:440px">
     <div class="modal-head"><h3 id="proTitle">RoboRider Pro</h3><span class="spacer"></span><button class="btn ghost" onclick="closeProModal()">✕</button></div>
     <div style="padding:24px">
-      <p id="proStatusLine" style="font-size:13px;color:var(--soft);margin:0 0 18px;line-height:1.5"></p>
+      <p id="proStatusLine" style="font-size:13px;color:var(--soft);margin:0 0 14px;line-height:1.5"></p>
+      <ul id="proFeats" class="pro-feats"></ul>
       <button class="btn primary" style="width:100%" id="proSubBtn" onclick="proSubscribe()"></button>
       <button class="btn ghost" style="width:100%;margin-top:8px;display:none" id="proLoginBtn" onclick="closeProModal();openAcctModal();"></button>
       <div style="text-align:center;font-family:var(--display);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:18px 0">— <span id="proOr"></span> —</div>
@@ -994,6 +1000,11 @@ function openProModal(){
   $("proStatusLine").textContent=status;
   if($("proLoginBtn")){ $("proLoginBtn").textContent=L("pro_login_btn"); $("proLoginBtn").style.display=needLogin?"block":"none"; }
   $("proSubBtn").textContent=L("pro_sub_btn");
+  /* What Pro gives you, so the price has something next to it */
+  var pf=$("proFeats"); pf.textContent="";
+  L("pro_feats").split("|").forEach(function(t){ var li=document.createElement("li"); li.textContent=t; pf.appendChild(li); });
+  var pn=document.createElement("li"); pn.className="pro-note"; pn.textContent=L("pro_once_note"); pf.appendChild(pn);
+  pf.style.display=PRO?"none":"block";
   $("proOr").textContent=L("pro_or");
   $("proKeyLbl").textContent=L("pro_key_lbl");
   $("proActBtn").textContent=L("pro_act");
@@ -1161,8 +1172,14 @@ Object.assign(I18N.nl,{
   help_9:"Parkeren, laden en lossen: ruimte voor de bus of auto's, en een laadplek dicht bij het podium.",
   help_10:"Productie-extra's: backdrop of LED-scherm, special effects, en de changeover / line check.",
   help_11:"Afspraken en veiligheid: aansprakelijkheid, en afspraken over foto, video en interviews."});
-Object.assign(I18N.en,{pu_title:"Before you export",pu_body:"You're on the free plan, so your PDF carries a small RoboRider watermark. Go Pro (€29 once) to remove it and save unlimited riders.",pu_go:"Export anyway"});
-Object.assign(I18N.nl,{pu_title:"Voordat je exporteert",pu_body:"Je zit op het gratis plan, dus je PDF krijgt een klein RoboRider-watermerk. Word Pro (eenmalig €29) om het te verwijderen en onbeperkt riders op te slaan.",pu_go:"Toch exporteren"});
+Object.assign(I18N.en,{pu_title:"Before you export",pu_body:"You're on the free plan, so your PDF carries a small RoboRider watermark. Go Pro (€29 once, no subscription) to remove it, edit your stage in 3D, add a cover photo and save unlimited riders.",pu_go:"Export anyway"});
+Object.assign(I18N.nl,{pu_title:"Voordat je exporteert",pu_body:"Je zit op het gratis plan, dus je PDF krijgt een klein RoboRider-watermerk. Word Pro (eenmalig €29, geen abonnement) om het te verwijderen, je podium in 3D te bewerken, een coverfoto toe te voegen en onbeperkt riders op te slaan.",pu_go:"Toch exporteren"});
+/* Pro benefits list in the Pro window */
+Object.assign(I18N.en,{pro_feats:"No watermark on your PDF|Edit your stage plot in 3D|Full-page cover photo|Unlimited saved riders|Unlimited AI polish and translation",pro_once_note:"Pay once, keep it. No subscription."});
+Object.assign(I18N.nl,{pro_feats:"Geen watermerk op je PDF|Je stageplot in 3D bewerken|Coverfoto over de hele voorpagina|Onbeperkt riders opslaan|Onbeperkt AI-polish en vertalen",pro_once_note:"Eén keer betalen, voor altijd. Geen abonnement."});
+Object.assign(I18N.de,{pro_feats:"Kein Wasserzeichen im PDF|Bühnenplan in 3D bearbeiten|Ganzseitiges Titelfoto|Unbegrenzt Rider speichern|Unbegrenzt KI-Feinschliff und Übersetzung",pro_once_note:"Einmal zahlen, für immer. Kein Abo."});
+Object.assign(I18N.fr,{pro_feats:"Pas de filigrane sur ton PDF|Modifier ton plan de scène en 3D|Photo de couverture pleine page|Riders enregistrés illimités|Retouche et traduction IA illimitées",pro_once_note:"Un seul paiement, pour toujours. Sans abonnement."});
+Object.assign(I18N.es,{pro_feats:"Sin marca de agua en tu PDF|Edita tu plano de escenario en 3D|Foto de portada a página completa|Riders guardados ilimitados|Pulido y traducción con IA ilimitados",pro_once_note:"Pagas una vez, para siempre. Sin suscripción."});
 Object.assign(I18N.en,{wiz_mon_both:"Both",wiz_t_both:"Mixed monitoring: some players on wedges, others on in-ears, all mixed from FOH."});
 Object.assign(I18N.nl,{wiz_mon_both:"Beide",wiz_t_both:"Gemengde monitoring: een deel op wedges, een deel op in-ears, alles gemixt vanaf FOH."});
 Object.assign(I18N.de,{wiz_mon_both:"Beides",wiz_t_both:"Gemischtes Monitoring: teils Wedges, teils In-Ears, alles vom FOH gemischt."});
@@ -1190,7 +1207,7 @@ Object.assign(I18N.de,{
   help_9:"Parken und Anfahrt: Platz für den Bus oder die Autos, und ein Anfahrtspunkt nah an der Bühne.",
   help_10:"Produktions-Extras: Backdrop oder LED-Wand, Spezialeffekte, und der Umbau/Soundcheck-Ablauf.",
   help_11:"Absprachen und Sicherheit: Haftung, und Absprachen zu Foto, Video und Interviews.",
-  pu_title:"Bevor du exportierst", pu_body:"Du nutzt den kostenlosen Plan, daher trägt dein PDF ein kleines RoboRider-Wasserzeichen. Hol dir Pro (einmalig 29 €), um es zu entfernen und unbegrenzt Rider zu speichern.", pu_go:"Trotzdem exportieren"
+  pu_title:"Bevor du exportierst", pu_body:"Du nutzt den kostenlosen Plan, daher trägt dein PDF ein kleines RoboRider-Wasserzeichen. Hol dir Pro (einmalig 29 €, kein Abo), um es zu entfernen, deine Bühne in 3D zu bearbeiten, ein Titelfoto hinzuzufügen und unbegrenzt Rider zu speichern.", pu_go:"Trotzdem exportieren"
 });
 Object.assign(I18N.fr,{
   btn_polish:"Peaufiner", ai_need:"L'IA n'est pas encore configurée.",
@@ -1209,7 +1226,7 @@ Object.assign(I18N.fr,{
   help_9:"Parking et chargement : place pour le van ou les voitures, et un point de chargement proche de la scène.",
   help_10:"Extras de production : backdrop ou écran LED, effets spéciaux, et le changement de plateau / la balance.",
   help_11:"Accords et sécurité : responsabilité, et accords concernant photo, vidéo et interviews.",
-  pu_title:"Avant d'exporter", pu_body:"Tu es sur le plan gratuit, donc ton PDF porte un petit filigrane RoboRider. Passe à Pro (29 € une fois) pour le retirer et enregistrer des riders illimités.", pu_go:"Exporter quand même"
+  pu_title:"Avant d'exporter", pu_body:"Tu es sur le plan gratuit, donc ton PDF porte un petit filigrane RoboRider. Passe à Pro (29 € une fois, sans abonnement) pour le retirer, modifier ta scène en 3D, ajouter une photo de couverture et enregistrer des riders illimités.", pu_go:"Exporter quand même"
 });
 Object.assign(I18N.es,{
   btn_polish:"Pulir", ai_need:"La IA aún no está configurada.",
@@ -1228,7 +1245,7 @@ Object.assign(I18N.es,{
   help_9:"Aparcamiento y carga: espacio para la furgoneta o los coches, y un punto de carga cerca del escenario.",
   help_10:"Extras de producción: fondo o pantalla LED, efectos especiales, y el cambio de escenario / prueba de línea.",
   help_11:"Acuerdos y seguridad: responsabilidad, y acuerdos sobre foto, vídeo y entrevistas.",
-  pu_title:"Antes de exportar", pu_body:"Estás en el plan gratuito, así que tu PDF lleva una pequeña marca de agua de RoboRider. Pasa a Pro (29 € una vez) para quitarla y guardar riders ilimitados.", pu_go:"Exportar de todos modos"
+  pu_title:"Antes de exportar", pu_body:"Estás en el plan gratuito, así que tu PDF lleva una pequeña marca de agua de RoboRider. Pasa a Pro (29 € una vez, sin suscripción) para quitarla, editar tu escenario en 3D, añadir una foto de portada y guardar riders ilimitados.", pu_go:"Exportar de todos modos"
 });
 
 /* Aria-label / tooltip translations (2026-09-10): these were hardcoded English everywhere —
