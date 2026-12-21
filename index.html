@@ -734,7 +734,10 @@ const T={
 let curLang="en";
 const GUIDES={
   nl:[["rider-maken.html","Technische rider maken"],["rider-voorbeeld.html","Technische rider voorbeeld"],["stage-plot-maken.html","Stage plot maken"],["stage-plot-voorbeeld.html","Stage plot voorbeeld"],["inputlijst-maken.html","Inputlijst maken"],["microfoon-kiezen.html","Microfoon kiezen"],["monitoring-podium.html","Monitoring op het podium"],["di-box.html","Wat is een DI-box?"],["backline.html","Backline uitleg"],["hospitality-rider.html","Hospitality rider"],["rider-sturen.html","Je rider sturen"]],
-  en:[["rider-maken-en.html","Make a technical rider"],["rider-voorbeeld-en.html","Technical rider example"],["stage-plot-maken-en.html","Make a stage plot"],["stage-plot-voorbeeld-en.html","Stage plot example"],["inputlijst-maken-en.html","Make an input list"],["microfoon-kiezen-en.html","Choosing microphones"],["monitoring-podium-en.html","Stage monitoring"],["di-box-en.html","What is a DI box?"],["backline-en.html","Backline explained"],["hospitality-rider-en.html","Hospitality rider"],["rider-sturen-en.html","Sending your rider"]]
+  en:[["rider-maken-en.html","Make a technical rider"],["rider-voorbeeld-en.html","Technical rider example"],["stage-plot-maken-en.html","Make a stage plot"],["stage-plot-voorbeeld-en.html","Stage plot example"],["inputlijst-maken-en.html","Make an input list"],["microfoon-kiezen-en.html","Choosing microphones"],["monitoring-podium-en.html","Stage monitoring"],["di-box-en.html","What is a DI box?"],["backline-en.html","Backline explained"],["hospitality-rider-en.html","Hospitality rider"],["rider-sturen-en.html","Sending your rider"]],
+  de:[["technical-rider-erstellen.html","Technical Rider erstellen"],["technical-rider-vorlage.html","Technical Rider Vorlage"],["buehnenplan-erstellen.html","Bühnenplan erstellen"],["buehnenplan-beispiel.html","Bühnenplan Beispiel"],["inputliste-erstellen.html","Inputliste erstellen"]],
+  fr:[["fiche-technique-groupe.html","Faire une fiche technique"],["exemple-fiche-technique.html","Exemple de fiche technique"],["plan-de-scene.html","Faire un plan de scène"],["exemple-plan-de-scene.html","Exemple de plan de scène"],["liste-des-entrees.html","Faire une liste des entrées"]],
+  es:[["rider-tecnico.html","Cómo hacer un rider técnico"],["ejemplo-rider-tecnico.html","Ejemplo de rider técnico"],["plano-de-escenario.html","Cómo hacer un plano de escenario"],["ejemplo-plano-de-escenario.html","Ejemplo de plano de escenario"],["lista-de-canales.html","Cómo hacer una lista de canales"]]
 };
 /* Add real testimonials here once you have them, e.g.
    {q:"Saved me an hour before our show.", by:"Alex — bassist, The Example"} */
@@ -758,6 +761,7 @@ function setLang(l){
   if(p2)p2.href=live?CHECKOUT_URL:"#feedback";
 }
 (function(){var k=null;try{k=localStorage.getItem("rr_lang");}catch(e){}
+  var u=new URLSearchParams(location.search).get("lang"); if(T[u])k=u;
   if(!T[k])k="en";
   setLang(k);})();
 </script>

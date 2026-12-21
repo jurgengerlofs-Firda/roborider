@@ -3957,8 +3957,12 @@ async function fbSubmit(){
 /* Restore the last autosaved rider on reload (not when viewing a shared link or a ?demo=1 link — those must stay predictable).
    Restore before applyChrome() so the Quick-start wizard / "New here?" banner correctly stay hidden when there's already content. */
 /* First visit: English, unless a language was picked on the homepage. An autosaved rider keeps its own language. */
+/* ?lang=de|fr|es|nl|en (used by the translated guide pages) picks the language for a first visit. */
+var urlLang=new URLSearchParams(location.search).get("lang");
+if(!I18N[urlLang]) urlLang=null;
 (function(){
   var k=null; try{k=localStorage.getItem("rr_lang");}catch(e){}
+  if(urlLang){ k=urlLang; try{localStorage.setItem("rr_lang",k);}catch(e){} }
   S.lang=I18N[k]?k:"en";
 })();
 if(!sharedMode && !demoMode) loadLocal();

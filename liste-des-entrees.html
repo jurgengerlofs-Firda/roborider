@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liste des entrées (patch) : exemple + guide | RoboRider</title>
+<meta name="description" content="Comment faire la liste des entrées (patch) de ton groupe : quoi indiquer par voie (source, micro, DI, 48V, pied), dans quel ordre, avec un exemple à reprendre.">
+<link rel="canonical" href="https://roborider.nl/liste-des-entrees.html">
+<link rel="alternate" hreflang="en" href="https://roborider.nl/inputlijst-maken-en.html">
+<link rel="alternate" hreflang="nl" href="https://roborider.nl/inputlijst-maken.html">
+<link rel="alternate" hreflang="de" href="https://roborider.nl/inputliste-erstellen.html">
+<link rel="alternate" hreflang="fr" href="https://roborider.nl/liste-des-entrees.html">
+<link rel="alternate" hreflang="es" href="https://roborider.nl/lista-de-canales.html">
+<link rel="alternate" hreflang="x-default" href="https://roborider.nl/inputlijst-maken-en.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Liste des entrées (patch) : exemple + guide">
+<meta property="og:description" content="Comment faire une liste des entrées juste du premier coup ? Colonnes, ordre et un exemple à reprendre.">
+<meta property="og:url" content="https://roborider.nl/liste-des-entrees.html">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://roborider.nl/roborider-og.png">
+<link rel="icon" type="image/svg+xml" href="roborider-favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1a17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RoboRider">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Liste des entrées (patch) : exemple et guide", "inLanguage": "fr", "author": {"@type": "Organization", "name": "RoboRider"}, "publisher": {"@type": "Organization", "name": "RoboRider"}, "mainEntityOfPage": "https://roborider.nl/liste-des-entrees.html", "image": "https://roborider.nl/roborider-og.png"}</script>
+<style>
+  :root{--ink:#1b1a17;--soft:#56544d;--muted:#6b665d;--line:#e6e2d9;--hair:#ded9ce;--bg:#f3f1ec;--card:#fff;--clay:#9a7257;--font:'Inter',-apple-system,sans-serif;--display:'Jost',-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:400;line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--clay);text-decoration:underline;text-underline-offset:2px}
+  nav{border-bottom:1px solid var(--hair)}
+  nav .w{max-width:740px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:10px}
+  .logo{font-family:var(--display);font-weight:300;letter-spacing:5px;text-transform:lowercase;font-size:17px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+  .logomark{width:26px;height:26px}
+  nav .sp{flex:1}
+  nav a.cta{font-family:var(--display);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:9px 14px}
+  article{max-width:740px;margin:0 auto;padding:54px 24px 30px}
+  .crumb{font-family:var(--display);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+  h1{font-family:var(--display);font-weight:600;font-size:42px;line-height:1.12;letter-spacing:.3px;margin:0 0 14px}
+  .lead{font-size:18px;color:var(--soft);margin:0 0 10px}
+  article h2{font-family:var(--display);font-weight:400;font-size:25px;margin:40px 0 10px}
+  article h3{font-family:var(--display);font-weight:400;font-size:18px;margin:26px 0 6px}
+  article p,article li{font-size:16px;color:var(--soft)}
+  article ul{padding-left:20px}
+  article li{margin-bottom:7px}
+  .ctabox{background:var(--card);border:1px solid var(--hair);border-top:2px solid var(--clay);padding:28px 26px;margin:40px 0;text-align:center}
+  .ctabox h3{font-family:var(--display);font-weight:300;font-size:24px;margin:0 0 10px;color:var(--ink)}
+  .ctabox p{margin:0 0 18px}
+  .btn{display:inline-block;background:var(--ink);color:var(--bg);font-family:var(--display);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;text-decoration:none}
+  footer{border-top:1px solid var(--hair);margin-top:40px}
+  footer .w{max-width:740px;margin:0 auto;padding:30px 24px;font-family:var(--display);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  footer a{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--hair);color:var(--soft)}
+  th{font-family:var(--display);font-weight:400;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
+  .exbox{background:var(--card);border:1px solid var(--hair);padding:22px 24px;margin:26px 0;font-size:15px}
+  .exbox h3{margin-top:0}
+  .exbox table{margin:6px 0 0}
+  .plot{background:var(--card);border:1px solid var(--hair);margin:26px 0;padding:8px}
+  .plot svg{display:block;width:100%;height:auto}
+  .plot .cap{font-family:var(--display);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-align:center;padding:8px 0 4px}
+  .langs{font-family:var(--display);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:-8px 0 22px}
+  .langs a{color:var(--muted);text-decoration:none;margin-left:6px}
+  .langs a:hover{color:var(--clay)}
+</style>
+</head>
+<body>
+<nav><div class="w">
+  <a class="logo" href="index.html?lang=fr"><svg class="logomark" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(0,4)"><line x1="32" y1="18" x2="32" y2="11" stroke="#1b1a17" stroke-width="2.6" stroke-linecap="round"/><circle cx="32" cy="7.5" r="3.6" fill="#c7c8cc" stroke="#1b1a17" stroke-width="0.7"/><rect x="11" y="18" width="42" height="30" fill="none" stroke="#1b1a17" stroke-width="2.8"/><rect x="11" y="45.6" width="42" height="2.4" fill="#1b1a17"/><rect x="17" y="24" width="11" height="9" fill="#1b1a17"/><rect x="36" y="24" width="11" height="9" fill="#1b1a17"/><ellipse cx="32" cy="40" rx="3.6" ry="3.2" fill="#9a7257"/></g></svg>roborider</a>
+  <span class="sp"></span>
+  <a class="cta" href="rider-builder.html?lang=fr">Créer ton rider</a>
+</div></nav>
+
+<article>
+  <div class="crumb">Guide · Liste des entrées</div>
+  <p class="langs">Aussi en:<a href="inputlijst-maken-en.html" hreflang="en" lang="en">EN</a> <a href="inputlijst-maken.html" hreflang="nl" lang="nl">NL</a> <a href="inputliste-erstellen.html" hreflang="de" lang="de">DE</a> <a href="lista-de-canales.html" hreflang="es" lang="es">ES</a></p>
+  <h1>Faire une liste des entrées</h1>
+  <p class="lead">La liste des entrées, qu'on appelle aussi le patch, est peut-être la page la plus importante de ta fiche technique. Elle dit au technicien son exactement ce qui arrive sur chaque voie, et c'est en grande partie elle qui décide si la balance se passe bien. Voici comment en faire une qui soit juste du premier coup.</p>
+
+  <h2>C'est quoi, une liste des entrées ?</h2>
+  <p>La liste des entrées est un tableau de toutes les sources audio que vous branchez sur scène. Pour chaque voie, elle indique la source, le micro ou la DI utilisée, si l'alimentation fantôme est nécessaire et quel pied va avec. Le technicien branche chaque voie dans la console en suivant ta liste. C'est pour ça qu'on l'appelle aussi le patch.</p>
+  <p>Avec le <a href="plan-de-scene.html">plan de scène</a>, la liste des entrées est le cœur technique de ta <a href="fiche-technique-groupe.html">fiche technique</a>. Une liste propre, c'est moins de questions, une installation plus rapide et une salle qui vous prend au sérieux.</p>
+
+  <h2>Quoi indiquer pour chaque voie ?</h2>
+  <p>Garde chaque ligne courte et cohérente. Voici les colonnes qu'un technicien veut voir :</p>
+  <ul>
+    <li><strong>Voie</strong> : le numéro (1, 2, 3…).</li>
+    <li><strong>Source</strong> : ce que c'est, par exemple grosse caisse, caisse claire, basse, claviers G/D, chant lead.</li>
+    <li><strong>Micro / DI</strong> : un micro ou une DI. Reste générique (dynamique, statique, DI) ; inutile de préciser un modèle, sauf si tu y tiens vraiment.</li>
+    <li><strong>48V</strong> : alimentation fantôme oui ou non (nécessaire pour les micros statiques et la plupart des DI actives).</li>
+    <li><strong>Pied</strong> : grand, petit, pince ou aucun.</li>
+  </ul>
+
+  <h2>Exemple de liste des entrées</h2>
+  <p>Une liste simple pour un groupe de quatre musiciens peut ressembler à ceci :</p>
+  <table>
+    <thead><tr><th>#</th><th>Source</th><th>Micro / DI</th><th>48V</th><th>Pied</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Grosse caisse</td><td>Dynamique</td><td>—</td><td>Petit</td></tr>
+      <tr><td>2</td><td>Caisse claire</td><td>Dynamique</td><td>—</td><td>Pince</td></tr>
+      <tr><td>3</td><td>Overhead</td><td>Statique</td><td>48V</td><td>Grand</td></tr>
+      <tr><td>4</td><td>Basse</td><td>DI</td><td>48V</td><td>—</td></tr>
+      <tr><td>5</td><td>Guitare</td><td>Dynamique</td><td>—</td><td>Petit</td></tr>
+      <tr><td>6</td><td>Claviers G</td><td>DI</td><td>48V</td><td>—</td></tr>
+      <tr><td>7</td><td>Claviers D</td><td>DI</td><td>48V</td><td>—</td></tr>
+      <tr><td>8</td><td>Chant lead</td><td>Dynamique</td><td>—</td><td>Grand</td></tr>
+      <tr><td>9</td><td>Chœurs</td><td>Dynamique</td><td>—</td><td>Grand</td></tr>
+    </tbody>
+  </table>
+
+  <div class="ctabox">
+    <h3>Génère ta liste des entrées automatiquement</h3>
+    <p>Avec RoboRider, tu indiques ta formation et tu obtiens tout de suite une liste des entrées propre et numérotée, avec ton plan de scène, dans un PDF professionnel. Essai gratuit.</p>
+    <a class="btn" href="rider-builder.html?lang=fr">Commencer ma fiche →</a>
+  </div>
+
+  <h2>Dans quel ordre ?</h2>
+  <p>Un ordre logique et prévisible facilite la vie du technicien. Le plus courant va du fond de la scène vers l'avant : d'abord la batterie (grosse caisse, caisse claire, toms, overheads), puis la basse, ensuite guitares et claviers, et le chant en dernier. Regroupe les sources qui vont ensemble, pour que le technicien puisse raisonner instrument par instrument.</p>
+
+  <h2>Conseils pour une bonne liste des entrées</h2>
+  <ul>
+    <li>Numérote proprement, sans trous.</li>
+    <li>Sois cohérent dans les noms (choisis « Claviers G/D » ou « Claviers 1/2 », pas les deux).</li>
+    <li>N'indique que ce que vous branchez vraiment. Une liste trop longue fait perdre du temps à tout le monde.</li>
+    <li>Mets-la à jour à chaque tournée ; formation et backline changent plus souvent qu'on ne le pense.</li>
+    <li>Vérifie qu'elle reste lisible en noir et blanc.</li>
+  </ul>
+  <p>À lire aussi : <a href="plan-de-scene.html">Faire un plan de scène, étape par étape →</a> · <a href="fiche-technique-groupe.html">Faire la fiche technique de ton groupe →</a></p>
+</article>
+
+<footer><div class="w">RoboRider · <a href="index.html?lang=fr">Accueil</a> · <a href="rider-builder.html?lang=fr">Créer ton rider</a></div></footer>
+<script data-goatcounter="https://roborider.goatcounter.com/count" async src="//gc.zgo.org/count.js"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
