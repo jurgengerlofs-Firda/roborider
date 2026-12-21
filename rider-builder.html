@@ -253,6 +253,8 @@
   .doc-cover{padding:64px 58px;position:relative;display:flex;flex-direction:column;aspect-ratio:210/297;box-sizing:border-box}
   .cover-head{display:block}
   .doc-logo-img{max-height:80px;max-width:55%;margin:0 0 26px;display:block;object-fit:contain}
+  .doc-logo-img.on-dark{filter:brightness(0) invert(1)}
+  .doc-logo-img.on-light{filter:brightness(0)}
   .doc-band{font-family:var(--display);font-size:66px;font-weight:300;letter-spacing:4px;line-height:1;margin:0;color:var(--accent);text-transform:uppercase}
   .doc-title{font-family:var(--display);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--soft);margin:24px 0 0;font-weight:400;border-top:1px solid var(--ink);padding-top:14px}
   .doc-valid{font-family:var(--display);font-size:11px;color:var(--soft);margin-top:14px;letter-spacing:2px;text-transform:uppercase}
@@ -2364,7 +2366,49 @@ function bindInputs(){
 }
 function sync(){renderForm();renderPreview();}
 function readImg(ev,path){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{downscaleDataURL(r.result,1600,0.82,out=>{setPath(path,out);renderForm();renderPreview();});};r.readAsDataURL(f);}
+  r.onload=()=>{downscaleDataURL(r.result,1600,0.82,out=>{
+    if(path==="band.logo"){ trimLogo(out,function(t){ setPath(path,t); S.band.logoTone=undefined; renderForm(); renderPreview(); }); return; }
+    setPath(path,out);renderForm();renderPreview();});};r.readAsDataURL(f);}
+/* Logo: cut away see-through edges, so a logo exported with a wide empty margin is not shown tiny on the cover */
+function trimLogo(src,cb){try{
+  if(/^data:image\/jpe?g/.test(src)){cb(src);return;}
+  const img=new Image();
+  img.onload=function(){try{
+    const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height; if(!w||!h){cb(src);return;}
+    const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);
+    const d=x.getImageData(0,0,w,h).data;let t=h,b=-1,l=w,r=-1;
+    for(let y=0;y<h;y++)for(let i=0;i<w;i++){ if(d[(y*w+i)*4+3]>8){ if(y<t)t=y; if(y>b)b=y; if(i<l)l=i; if(i>r)r=i; } }
+    if(b<0){cb(src);return;}
+    const pad=Math.round(Math.max(r-l,b-t)*0.02), L0=Math.max(0,l-pad),T0=Math.max(0,t-pad),R0=Math.min(w-1,r+pad),B0=Math.min(h-1,b+pad);
+    if(L0===0&&T0===0&&R0===w-1&&B0===h-1){cb(src);return;}
+    const o=document.createElement("canvas");o.width=R0-L0+1;o.height=B0-T0+1;
+    o.getContext("2d").drawImage(c,L0,T0,o.width,o.height,0,0,o.width,o.height);cb(o.toDataURL("image/png"));
+  }catch(e){cb(src);}};
+  img.onerror=function(){cb(src);};img.src=src;
+}catch(e){cb(src);}}
+/* Logo tone: a one-colour logo on a see-through background is "dark" or "light". A dark one is shown white on a cover
+   photo, a light one black on the white cover, so the logo is always readable. Colourful or boxed logos stay as they are. */
+var _toneBusy="";
+function logoTone(){
+  const src=S.band.logo; if(!src) return "";
+  if(S.band.logoTone!==undefined) return S.band.logoTone;
+  if(_toneBusy===src) return "";
+  _toneBusy=src;
+  const img=new Image();
+  img.onload=function(){ let tone="";
+    try{ const k=Math.min(1,200/Math.max(img.width,img.height)), w=Math.max(1,Math.round(img.width*k)), h=Math.max(1,Math.round(img.height*k));
+      const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);
+      const d=x.getImageData(0,0,w,h).data; let clear=0,n=0,lum=0,sat=0;
+      for(let i=0;i<d.length;i+=4){ if(d[i+3]<128){clear++;continue;} n++; const R=d[i],G=d[i+1],B=d[i+2];
+        lum+=0.2126*R+0.7152*G+0.0722*B; sat+=Math.max(R,G,B)-Math.min(R,G,B); }
+      const px=d.length/4;
+      if(n&&clear/px>0.15){ lum/=n; sat/=n; if(sat<40){ tone=lum<90?"dark":lum>190?"light":""; } }
+    }catch(e){}
+    if(S.band.logo===src){ S.band.logoTone=tone; _toneBusy=""; renderPreview(); }
+  };
+  img.onerror=function(){ if(S.band.logo===src){ S.band.logoTone=""; _toneBusy=""; } };
+  img.src=src; return "";
+}
 function downscaleDataURL(src,max,q,cb){try{
   const img=new Image();
   img.onload=()=>{let w=img.width,h=img.height;
@@ -2372,8 +2416,9 @@ function downscaleDataURL(src,max,q,cb){try{
     const s=Math.min(max/w,max/h);w=Math.round(w*s);h=Math.round(h*s);
     const c=document.createElement("canvas");c.width=w;c.height=h;
     c.getContext("2d").drawImage(img,0,0,w,h);
-    const png=/^data:image\/png/.test(src);
-    cb(png?c.toDataURL("image/png"):c.toDataURL("image/jpeg",q));};
+    /* only a JPEG stays a JPEG: PNG, SVG, WebP and GIF can be see-through, and a JPEG would turn that into a black box */
+    const jpg=/^data:image\/jpe?g/.test(src);
+    cb(jpg?c.toDataURL("image/jpeg",q):c.toDataURL("image/png"));};
   img.onerror=()=>cb(src);img.src=src;
 }catch(e){cb(src);}}
 /* Move the cover photo up/down so the important part (e.g. the head) stays in frame */
@@ -2398,7 +2443,7 @@ function renderPreview(){
     ${hasCover?`<span class="cover-media">${coverMediaHTML()}</span>`:""}
     <div class="cover-head">
     <div class="cover-accent"></div>
-    ${S.band.logo?`<img class="doc-logo-img" src="${S.band.logo}" style="${logoStyle()}">`:""}
+    ${S.band.logo?(()=>{const tn=logoTone(),fx=(hasCover&&tn==="dark")?" on-dark":(!hasCover&&tn==="light")?" on-light":"";return `<img class="doc-logo-img${fx}" src="${S.band.logo}" style="${logoStyle()}">`;})():""}
     <h1 class="doc-band">${esc(S.band.name||L("bandname_ph"))}</h1>
     <div class="doc-title">${esc(S.band.subtitle||L("subtitle_default"))}</div>
     ${S.band.validUntil?`<div class="doc-valid">${L("valid_until")} ${formatDate(S.band.validUntil)}</div>`:""}
