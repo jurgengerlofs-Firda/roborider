@@ -29,7 +29,10 @@ gratis gebruikers die 3D zien ook willen ontgrendelen.
 
 | Telling | Wanneer |
 |---|---|
-| `pdf_export_free`, `pdf_export_pro` | PDF geëxporteerd |
+| `pdf_export_free`, `pdf_export_pro` | PDF geëxporteerd (klik, het printvenster gaat open) |
+| `pdf_print_closed_free`, `pdf_print_closed_pro` | printvenster weer gesloten (geprint, bewaard of geannuleerd) |
+| `pdf_how_shown` | uitleg "zo bewaar je je PDF" getoond (eerste export op een apparaat, Pro of na de gratis-melding) |
+| `pdf_after_upsell_shown`, `pdf_after_upsell_click` | Pro-aanbod met voor/na-plaatje na de export (gratis, max. één keer per bezoek), en klik daarop |
 | `demo_view`, `shared_view` | voorbeeldrider of gedeelde link geopend |
 | `share_link_click`, `rider_save_click` | deel-link gemaakt, rider opgeslagen in account |
 | `account_modal_open` (één keer), `login_link_sent` | inlogvenster, inloglink verstuurd |
