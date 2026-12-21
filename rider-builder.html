@@ -285,6 +285,7 @@
   #printDoc .sheet:last-child{page-break-after:auto;break-after:auto}
   #printDoc .sheet-body{width:178mm}
   #printDoc .sec{margin:0 0 11mm}
+  #printDoc h2.sec-h.cont::before{counter-increment:none;content:attr(data-n)}
   #printDoc .sec:last-child{margin-bottom:0}
   #printDoc .sec>:last-child{margin-bottom:0}
   #printDoc .sheet-foot{position:absolute;left:16mm;right:16mm;bottom:6mm;font-family:var(--display);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden}
@@ -1285,7 +1286,7 @@ Object.assign(I18N.en,{how_title:"Save your rider as a PDF",how_head:"How to sav
   how_desktop:"The print window opens.|At “Destination”, choose “Save as PDF” (not your printer).|Click Save.",
   how_tip:"Tip: building on your phone is fine, but a laptop is easier. Log in with your email and carry on there.",
   after_title:"Your rider is ready",after_body:"This is the same rider without the watermark, clean enough to send to any venue. Pro also gives you a cover photo, 3D stage editing and unlimited riders. €29 once, yours to keep.",
-  after_free:"Free",after_later:"Maybe later"});
+  after_free:"Free",after_later:"Maybe later",sec_cont:"continued"});
 Object.assign(I18N.nl,{how_title:"Bewaar je rider als PDF",how_head:"Zo bewaar je hem als PDF",how_go:"Open het printvenster",
   how_ios:"Het printvenster opent.|Tik bovenaan op de Deel-knop (vierkantje met pijl).|Kies ‘Bewaar in Bestanden’, of stuur hem meteen via Mail of WhatsApp.",
   how_android:"Het printvenster opent.|Kies bovenaan als printer ‘Opslaan als PDF’.|Tik op de ronde PDF-knop en kies een map.",
@@ -1293,7 +1294,7 @@ Object.assign(I18N.nl,{how_title:"Bewaar je rider als PDF",how_head:"Zo bewaar j
   how_desktop:"Het printvenster opent.|Kies bij ‘Bestemming’ voor ‘Opslaan als PDF’ (niet je printer).|Klik op Opslaan.",
   how_tip:"Tip: op je telefoon bouwen kan, maar op een laptop gaat het makkelijker. Log in met je e-mail en ga daar verder.",
   after_title:"Je rider is klaar",after_body:"Dit is dezelfde rider zonder watermerk, netjes genoeg voor elke zaal. Met Pro krijg je ook een coverfoto, het podium in 3D bewerken en onbeperkt riders. Eenmalig €29, voor altijd van jou.",
-  after_free:"Gratis",after_later:"Misschien later"});
+  after_free:"Gratis",after_later:"Misschien later",sec_cont:"vervolg"});
 Object.assign(I18N.de,{how_title:"Rider als PDF speichern",how_head:"So speicherst du ihn als PDF",how_go:"Druckfenster öffnen",
   how_ios:"Das Druckfenster öffnet sich.|Tippe oben auf Teilen (Quadrat mit Pfeil).|Wähle „In Dateien sichern“ oder schick ihn direkt per Mail oder WhatsApp.",
   how_android:"Das Druckfenster öffnet sich.|Wähle oben als Drucker „Als PDF speichern“.|Tippe auf den runden PDF-Knopf und wähle einen Ordner.",
@@ -1301,7 +1302,7 @@ Object.assign(I18N.de,{how_title:"Rider als PDF speichern",how_head:"So speicher
   how_desktop:"Das Druckfenster öffnet sich.|Wähle bei „Ziel“ „Als PDF speichern“ (nicht deinen Drucker).|Klicke auf Speichern.",
   how_tip:"Tipp: Auf dem Handy geht es, am Laptop ist es einfacher. Melde dich mit deiner E-Mail an und mach dort weiter.",
   after_title:"Dein Rider ist fertig",after_body:"Das ist derselbe Rider ohne Wasserzeichen, sauber genug für jede Venue. Mit Pro bekommst du außerdem ein Titelfoto, 3D-Bühnenbearbeitung und unbegrenzt Rider. Einmalig 29 €, für immer deins.",
-  after_free:"Gratis",after_later:"Vielleicht später"});
+  after_free:"Gratis",after_later:"Vielleicht später",sec_cont:"Fortsetzung"});
 Object.assign(I18N.fr,{how_title:"Enregistre ton rider en PDF",how_head:"Comment l'enregistrer en PDF",how_go:"Ouvrir la fenêtre d'impression",
   how_ios:"La fenêtre d'impression s'ouvre.|Touche le bouton Partager (carré avec une flèche) en haut.|Choisis « Enregistrer dans Fichiers », ou envoie-le directement par Mail ou WhatsApp.",
   how_android:"La fenêtre d'impression s'ouvre.|En haut, choisis « Enregistrer au format PDF » comme imprimante.|Touche le bouton rond PDF et choisis un dossier.",
@@ -1309,7 +1310,7 @@ Object.assign(I18N.fr,{how_title:"Enregistre ton rider en PDF",how_head:"Comment
   how_desktop:"La fenêtre d'impression s'ouvre.|À « Destination », choisis « Enregistrer au format PDF » (pas ton imprimante).|Clique sur Enregistrer.",
   how_tip:"Astuce : ça marche sur téléphone, mais c'est plus simple sur ordinateur. Connecte-toi avec ton e-mail et continue là-bas.",
   after_title:"Ton rider est prêt",after_body:"Voici le même rider sans filigrane, assez propre pour n'importe quelle salle. Pro t'offre aussi une photo de couverture, l'édition de la scène en 3D et des riders illimités. 29 € une fois, à toi pour toujours.",
-  after_free:"Gratuit",after_later:"Plus tard"});
+  after_free:"Gratuit",after_later:"Plus tard",sec_cont:"suite"});
 Object.assign(I18N.es,{how_title:"Guarda tu rider en PDF",how_head:"Cómo guardarlo en PDF",how_go:"Abrir la ventana de impresión",
   how_ios:"Se abre la ventana de impresión.|Toca el botón Compartir (cuadrado con flecha) arriba.|Elige «Guardar en Archivos», o envíalo directamente por Mail o WhatsApp.",
   how_android:"Se abre la ventana de impresión.|Arriba, elige «Guardar como PDF» como impresora.|Toca el botón redondo PDF y elige una carpeta.",
@@ -1317,7 +1318,7 @@ Object.assign(I18N.es,{how_title:"Guarda tu rider en PDF",how_head:"Cómo guarda
   how_desktop:"Se abre la ventana de impresión.|En «Destino», elige «Guardar como PDF» (no tu impresora).|Haz clic en Guardar.",
   how_tip:"Consejo: en el móvil funciona, pero en un portátil es más fácil. Inicia sesión con tu e-mail y sigue allí.",
   after_title:"Tu rider está listo",after_body:"Este es el mismo rider sin marca de agua, listo para cualquier sala. Con Pro también tienes foto de portada, edición del escenario en 3D y riders ilimitados. 29 € una vez, tuyo para siempre.",
-  after_free:"Gratis",after_later:"Quizá más tarde"});
+  after_free:"Gratis",after_later:"Quizá más tarde",sec_cont:"continuación"});
 /* Band page */
 Object.assign(I18N.en,{band_head:"Band page",band_intro:"One link with all your riders: full band, acoustic, promo. Tick a rider above to put it on the page. The page always shows the latest saved version, so you never have to resend it.",band_intro_free:"With Pro you get one link with all your riders on it (full band, acoustic, promo), always up to date.",band_title:"Name on the page",band_copy:"Copy band page link",band_open:"Open page",band_on:"On band page",band_label_ph:"Label, e.g. Acoustic",band_copied:"Band page link copied.",band_saved:"Saved."});
 Object.assign(I18N.nl,{band_head:"Bandpagina",band_intro:"Eén link met al je riders: volledige band, akoestisch, promo. Vink hierboven een rider aan om hem op de pagina te zetten. De pagina toont altijd de laatst opgeslagen versie, dus je hoeft nooit opnieuw te sturen.",band_intro_free:"Met Pro krijg je één link met al je riders (volledige band, akoestisch, promo), altijd up-to-date.",band_title:"Naam op de pagina",band_copy:"Link naar bandpagina kopiëren",band_open:"Pagina openen",band_on:"Op bandpagina",band_label_ph:"Label, bijv. Akoestisch",band_copied:"Link naar bandpagina gekopieerd.",band_saved:"Opgeslagen."});
@@ -2590,6 +2591,7 @@ function buildPrintDoc(){
   }
   function fill(wrap,atoms,a,b){
     wrap.innerHTML=""; var open=null,box=null;
+    if(wrap._head) wrap.appendChild(wrap._head.cloneNode(true));   /* continued section: its title again at the top */
     for(var i=a;i<b;i++){ var at=atoms[i];
       if(at.kind==="block"){ wrap.appendChild(at.el); open=null; continue; }
       if(open!==at.src){
@@ -2628,7 +2630,11 @@ function buildPrintDoc(){
           fill(wrap,atoms,start,end);
         }
         start=end;
-        if(start<atoms.length){ newSheet(); wrap=document.createElement("div"); wrap.className="sec"; body.appendChild(wrap); }
+        if(start<atoms.length){
+          newSheet(); wrap=document.createElement("div"); wrap.className="sec"; body.appendChild(wrap);
+          var h0=sec.querySelector("h2.sec-h");
+          if(h0){ var hc=h0.cloneNode(true); hc.classList.add("cont"); hc.setAttribute("data-n",(s+1<10?"0":"")+(s+1)); hc.appendChild(document.createTextNode(" ("+L("sec_cont")+")")); wrap._head=hc; }
+        }
       }
     }
     /* the next section may follow on this sheet if there is room left */
