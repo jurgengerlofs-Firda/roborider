@@ -3905,13 +3905,10 @@ async function fbSubmit(){
 /* ===================== Boot ===================== */
 /* Restore the last autosaved rider on reload (not when viewing a shared link or a ?demo=1 link — those must stay predictable).
    Restore before applyChrome() so the Quick-start wizard / "New here?" banner correctly stay hidden when there's already content. */
-/* First visit: open in the language picked on the homepage, else the browser's language (nl, de, fr, es), else English.
-   An autosaved rider keeps its own language. */
+/* First visit: English, unless a language was picked on the homepage. An autosaved rider keeps its own language. */
 (function(){
   var k=null; try{k=localStorage.getItem("rr_lang");}catch(e){}
-  if(!I18N[k]){ k="en"; try{ var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];
-    for(var i=0;i<ls.length;i++){ var c=String(ls[i]||"").slice(0,2).toLowerCase(); if(I18N[c]){k=c;break;} } }catch(e){} }
-  S.lang=k;
+  S.lang=I18N[k]?k:"en";
 })();
 if(!sharedMode && !demoMode) loadLocal();
 applyChrome();
