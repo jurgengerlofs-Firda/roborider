@@ -67,12 +67,12 @@
      buttons. Adjust the id list below if you want to promote/demote something. */
   @media(min-width:861px){
     .topmenu-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px}
-    #btnNew,#btnExample,#btnTranslate,#btnAI,#btnOpen,#btnSave{display:none}
+    #btnNew,#btnExample,#btnTranslate,#btnAI,#btnOpen,#btnSave,#btnPdfHelp{display:none}
     /* Account/Save-to-account are deliberately left out of this hide/reveal pair — their own
        inline style (set by updateAccountUI(), based on login state) stays the only thing
        controlling whether they show at all; once logged in they're common enough to keep inline. */
     #topMenu.open{position:absolute;top:calc(100% - 2px);right:16px;display:flex;flex-direction:column;align-items:stretch;gap:4px;background:var(--bg);border:1px solid var(--hair);box-shadow:0 12px 34px rgba(0,0,0,.16);padding:8px;min-width:220px;z-index:60}
-    #topMenu.open #btnNew,#topMenu.open #btnExample,#topMenu.open #btnTranslate,#topMenu.open #btnAI,#topMenu.open #btnOpen,#topMenu.open #btnSave{display:flex;width:100%;text-align:left;padding:12px}
+    #topMenu.open #btnNew,#topMenu.open #btnExample,#topMenu.open #btnTranslate,#topMenu.open #btnAI,#topMenu.open #btnOpen,#topMenu.open #btnSave,#topMenu.open #btnPdfHelp{display:flex;width:100%;text-align:left;padding:12px}
   }
   #secNav,#stepNav{display:none}
   @media(max-width:820px){
@@ -672,6 +672,7 @@
     <button class="btn" id="btnAI" onclick="polishRider()" title="Make your wording clean and professional">✦ <span id="btnAILbl"></span></button>
     <button class="btn" id="btnOpen" onclick="importJSON()"></button>
     <button class="btn" id="btnSave" onclick="exportJSON()"></button>
+    <button class="btn" id="btnPdfHelp" onclick="openPdfHelp()"></button>
   </div>
   <button class="btn primary" id="btnPdf" onclick="exportPDF()"></button>
   <button class="btn ghost topmenu-btn" id="topMenuBtn" onclick="toggleTopMenu(event)" title="More" aria-label="More">•••</button>
@@ -681,7 +682,7 @@
   <a href="index.html?utm_source=shared_rider" id="sharedBarCta" style="display:inline-block;margin-left:12px;background:var(--bg);color:var(--ink);text-decoration:none;padding:6px 14px;font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap"></a>
 </div>
 <style>
-body.shared #btnNew,body.shared #btnExample,body.shared #btnTranslate,body.shared #btnAI,body.shared #btnPro,body.shared #btnAccount,body.shared #btnCloudSave,body.shared #btnOpen,body.shared #btnSave,body.shared #saveStatus,body.shared .mobile-tabs,body.shared #wizard,body.shared #onboard{display:none !important;}
+body.shared #btnNew,body.shared #btnExample,body.shared #btnTranslate,body.shared #btnAI,body.shared #btnPro,body.shared #btnAccount,body.shared #btnCloudSave,body.shared #btnOpen,body.shared #btnSave,body.shared #btnPdfHelp,body.shared #saveStatus,body.shared .mobile-tabs,body.shared #wizard,body.shared #onboard{display:none !important;}
 body.shared .editor{display:none !important;}
 body.shared .layout{display:block !important;}
 body.shared .preview-wrap{max-width:900px;margin:0 auto;}
@@ -1163,7 +1164,8 @@ function pdfDevice(){
 function pdfHowHTML(){
   var d=pdfDevice(), steps=L("how_"+d).split("|");
   return "<strong>"+esc(L("how_head"))+"</strong><ol>"+steps.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ol>"+
-    ((d==="ios"||d==="android")?"<p class=\"how-tip\">"+esc(L("how_tip"))+"</p>":"");
+    ((d==="ios"||d==="android")?[L("how_tip")]:/Windows NT/.test(navigator.userAgent||"")?[L("how_win"),L("how_date")]:d==="desktop"?[L("how_date")]:[])
+      .map(function(x){return "<p class=\"how-tip\">"+esc(x)+"</p>";}).join("");
 }
 function _howSeen(){ try{return localStorage.getItem("rr_pdf_how")==="1";}catch(e){return true;} }
 function _setHowSeen(){ try{localStorage.setItem("rr_pdf_how","1");}catch(e){} }
@@ -1171,8 +1173,7 @@ function exportPDF(){
   var seen=false; try{seen=localStorage.getItem("rr_pdf_upsell")==="1";}catch(e){}
   if(PRO||seen){
     if(_howSeen()){ printRider(); return; }
-    $("phTitle").textContent=L("how_title"); $("phHow").innerHTML=pdfHowHTML(); $("phGo").textContent=L("how_go");
-    $("pdfHow").classList.add("open");
+    openPdfHow();
     track("pdf_how_shown");
     return;
   }
@@ -1182,8 +1183,15 @@ function exportPDF(){
   $("pdfUpsell").classList.add("open");
   track("pdf_upsell_shown");
 }
+function openPdfHow(){
+  $("phTitle").textContent=L("how_title"); $("phHow").innerHTML=pdfHowHTML(); $("phGo").textContent=L("how_go");
+  $("pdfHow").classList.add("open");
+}
+/* ••• > PDF help: the same steps, any time */
+function openPdfHelp(){ $("topMenu").classList.remove("open"); openPdfHow(); track("pdf_how_help"); }
 function closePdfHow(){ $("pdfHow").classList.remove("open"); }
-function pdfHowGo(){ _setHowSeen(); $("pdfHow").classList.remove("open"); setTimeout(printRider,180); }
+/* through exportPDF: someone who opens the help before the first export still gets the watermark note */
+function pdfHowGo(){ _setHowSeen(); $("pdfHow").classList.remove("open"); setTimeout(exportPDF,180); }
 /* Free plan, after the print window closes: show what the same rider looks like without the watermark.
    At most once per visit, and not right after the pre-export offer. */
 function openPdfAfter(){
@@ -1392,7 +1400,8 @@ Object.assign(I18N.nl,{
 Object.assign(I18N.en,{pu_title:"Before you export",pu_body:"You're on the free plan, so your PDF carries a light RoboRider watermark on every page. Go Pro (€29 once, no subscription) to remove it, edit your stage in 3D, add a cover photo and save unlimited riders.",pu_go:"Export anyway"});
 Object.assign(I18N.nl,{pu_title:"Voordat je exporteert",pu_body:"Je zit op het gratis plan, dus je PDF krijgt een licht RoboRider-watermerk op elke pagina. Word Pro (eenmalig €29, geen abonnement) om het te verwijderen, je podium in 3D te bewerken, een coverfoto toe te voegen en onbeperkt riders op te slaan.",pu_go:"Toch exporteren"});
 /* How to save the PDF per device, and the Pro offer after export ("|" separates the steps) */
-Object.assign(I18N.en,{how_title:"Save your rider as a PDF",how_head:"How to save it as a PDF",how_go:"Open the print window",
+Object.assign(I18N.en,{btn_pdfhelp:"PDF help",how_win:"No “Save as PDF” in the list? “Microsoft Print to PDF” works too.",how_date:"Date or web address on the pages? Under “More settings”, turn off “Headers and footers”.",
+  how_title:"Save your rider as a PDF",how_head:"How to save it as a PDF",how_go:"Open the print window",
   how_ios:"The print window opens.|Tap the Share button (square with an arrow) at the top.|Choose “Save to Files”, or send it straight away by Mail or WhatsApp.",
   how_android:"The print window opens.|At the top, choose “Save as PDF” as the printer.|Tap the round PDF button and pick a folder.",
   how_mac:"The print window opens.|Bottom left, open the “PDF” menu.|Choose “Save as PDF”.",
@@ -1400,7 +1409,8 @@ Object.assign(I18N.en,{how_title:"Save your rider as a PDF",how_head:"How to sav
   how_tip:"Tip: building on your phone is fine, but a laptop is easier. Log in with your email and carry on there.",
   after_title:"Your rider is ready",after_body:"This is the same rider without the watermark, clean enough to send to any venue. Pro also gives you a cover photo, 3D stage editing and unlimited riders. €29 once, yours to keep.",
   after_free:"Free",after_later:"Maybe later",sec_cont:"continued"});
-Object.assign(I18N.nl,{how_title:"Bewaar je rider als PDF",how_head:"Zo bewaar je hem als PDF",how_go:"Open het printvenster",
+Object.assign(I18N.nl,{btn_pdfhelp:"Hulp bij PDF",how_win:"Staat ‘Opslaan als PDF’ er niet bij? Dan werkt ‘Microsoft Print to PDF’ ook.",how_date:"Datum of webadres op de pagina’s? Zet bij ‘Meer instellingen’ de ‘Kop- en voetteksten’ uit.",
+  how_title:"Bewaar je rider als PDF",how_head:"Zo bewaar je hem als PDF",how_go:"Open het printvenster",
   how_ios:"Het printvenster opent.|Tik bovenaan op de Deel-knop (vierkantje met pijl).|Kies ‘Bewaar in Bestanden’, of stuur hem meteen via Mail of WhatsApp.",
   how_android:"Het printvenster opent.|Kies bovenaan als printer ‘Opslaan als PDF’.|Tik op de ronde PDF-knop en kies een map.",
   how_mac:"Het printvenster opent.|Open linksonder het menu ‘PDF’.|Kies ‘Bewaar als PDF’.",
@@ -1408,7 +1418,8 @@ Object.assign(I18N.nl,{how_title:"Bewaar je rider als PDF",how_head:"Zo bewaar j
   how_tip:"Tip: op je telefoon bouwen kan, maar op een laptop gaat het makkelijker. Log in met je e-mail en ga daar verder.",
   after_title:"Je rider is klaar",after_body:"Dit is dezelfde rider zonder watermerk, netjes genoeg voor elke zaal. Met Pro krijg je ook een coverfoto, het podium in 3D bewerken en onbeperkt riders. Eenmalig €29, voor altijd van jou.",
   after_free:"Gratis",after_later:"Misschien later",sec_cont:"vervolg"});
-Object.assign(I18N.de,{how_title:"Rider als PDF speichern",how_head:"So speicherst du ihn als PDF",how_go:"Druckfenster öffnen",
+Object.assign(I18N.de,{btn_pdfhelp:"PDF-Hilfe",how_win:"„Als PDF speichern“ fehlt in der Liste? „Microsoft Print to PDF“ geht auch.",how_date:"Datum oder Webadresse auf den Seiten? Schalte unter „Weitere Einstellungen“ die „Kopf- und Fußzeilen“ aus.",
+  how_title:"Rider als PDF speichern",how_head:"So speicherst du ihn als PDF",how_go:"Druckfenster öffnen",
   how_ios:"Das Druckfenster öffnet sich.|Tippe oben auf Teilen (Quadrat mit Pfeil).|Wähle „In Dateien sichern“ oder schick ihn direkt per Mail oder WhatsApp.",
   how_android:"Das Druckfenster öffnet sich.|Wähle oben als Drucker „Als PDF speichern“.|Tippe auf den runden PDF-Knopf und wähle einen Ordner.",
   how_mac:"Das Druckfenster öffnet sich.|Öffne unten links das Menü „PDF“.|Wähle „Als PDF sichern“.",
@@ -1416,7 +1427,8 @@ Object.assign(I18N.de,{how_title:"Rider als PDF speichern",how_head:"So speicher
   how_tip:"Tipp: Auf dem Handy geht es, am Laptop ist es einfacher. Melde dich mit deiner E-Mail an und mach dort weiter.",
   after_title:"Dein Rider ist fertig",after_body:"Das ist derselbe Rider ohne Wasserzeichen, sauber genug für jede Venue. Mit Pro bekommst du außerdem ein Titelfoto, 3D-Bühnenbearbeitung und unbegrenzt Rider. Einmalig 29 €, für immer deins.",
   after_free:"Gratis",after_later:"Vielleicht später",sec_cont:"Fortsetzung"});
-Object.assign(I18N.fr,{how_title:"Enregistre ton rider en PDF",how_head:"Comment l'enregistrer en PDF",how_go:"Ouvrir la fenêtre d'impression",
+Object.assign(I18N.fr,{btn_pdfhelp:"Aide PDF",how_win:"« Enregistrer au format PDF » n’est pas dans la liste ? « Microsoft Print to PDF » marche aussi.",how_date:"Une date ou une adresse web sur les pages ? Dans « Plus de paramètres », décoche « En-têtes et pieds de page ».",
+  how_title:"Enregistre ton rider en PDF",how_head:"Comment l'enregistrer en PDF",how_go:"Ouvrir la fenêtre d'impression",
   how_ios:"La fenêtre d'impression s'ouvre.|Touche le bouton Partager (carré avec une flèche) en haut.|Choisis « Enregistrer dans Fichiers », ou envoie-le directement par Mail ou WhatsApp.",
   how_android:"La fenêtre d'impression s'ouvre.|En haut, choisis « Enregistrer au format PDF » comme imprimante.|Touche le bouton rond PDF et choisis un dossier.",
   how_mac:"La fenêtre d'impression s'ouvre.|En bas à gauche, ouvre le menu « PDF ».|Choisis « Enregistrer au format PDF ».",
@@ -1424,7 +1436,8 @@ Object.assign(I18N.fr,{how_title:"Enregistre ton rider en PDF",how_head:"Comment
   how_tip:"Astuce : ça marche sur téléphone, mais c'est plus simple sur ordinateur. Connecte-toi avec ton e-mail et continue là-bas.",
   after_title:"Ton rider est prêt",after_body:"Voici le même rider sans filigrane, assez propre pour n'importe quelle salle. Pro t'offre aussi une photo de couverture, l'édition de la scène en 3D et des riders illimités. 29 € une fois, à toi pour toujours.",
   after_free:"Gratuit",after_later:"Plus tard",sec_cont:"suite"});
-Object.assign(I18N.es,{how_title:"Guarda tu rider en PDF",how_head:"Cómo guardarlo en PDF",how_go:"Abrir la ventana de impresión",
+Object.assign(I18N.es,{btn_pdfhelp:"Ayuda PDF",how_win:"¿No aparece «Guardar como PDF»? «Microsoft Print to PDF» también sirve.",how_date:"¿Sale una fecha o una dirección web en las páginas? En «Más ajustes», desmarca «Encabezados y pies de página».",
+  how_title:"Guarda tu rider en PDF",how_head:"Cómo guardarlo en PDF",how_go:"Abrir la ventana de impresión",
   how_ios:"Se abre la ventana de impresión.|Toca el botón Compartir (cuadrado con flecha) arriba.|Elige «Guardar en Archivos», o envíalo directamente por Mail o WhatsApp.",
   how_android:"Se abre la ventana de impresión.|Arriba, elige «Guardar como PDF» como impresora.|Toca el botón redondo PDF y elige una carpeta.",
   how_mac:"Se abre la ventana de impresión.|Abajo a la izquierda, abre el menú «PDF».|Elige «Guardar como PDF».",
@@ -1896,6 +1909,7 @@ function applyChrome(){
   $("btnExample").textContent=L("btn_example");
   $("btnOpen").textContent=L("btn_open");
   $("btnSave").textContent=L("btn_save");
+  $("btnPdfHelp").textContent=L("btn_pdfhelp");
   $("btnPdf").textContent=L("btn_pdf");
   $("btnTranslateLbl").textContent=L("btn_translate");
   if($("btnAILbl"))$("btnAILbl").textContent=L("btn_polish");
