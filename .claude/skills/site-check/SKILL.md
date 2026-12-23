@@ -17,6 +17,7 @@ node .claude/skills/site-check/site-check.js http://localhost:8765 <out-dir>
 ```
 
 While working on one page, `SITE_CHECK_ONLY=polish` in front of the command skips the long walk-through
+(`=laptop`, `=iphone` and `=iphone-sideways` run only that walk-through; the four can run side by side)
 of the 3D stage and runs only the polish and health checks (about twenty seconds instead of five minutes).
 Run the whole thing before you report.
 
@@ -35,9 +36,9 @@ It writes screenshots to `<out-dir>` and prints one line per check (`OK` / `FAIL
   nothing that fades in on scroll stays hidden. To prove the check can fail, run once with
   `SITE_CHECK_MOTION=full`: the homepage lines should then say `FAIL`.
 - **Polish:** every page links the shared stylesheet `roborider.css` and no longer defines the shared
-  colours itself; the homepage works offline; on an iPhone the headline and both buttons fit on the first
-  screen in all five languages and the install tip waits for the first scroll; the newest features are
-  listed and do not spill out of their cards; the homepage shows a real rider page and body text of at
+  colours itself; the homepage works offline; on an iPhone the headline, the button and the sample link fit on
+  the first screen in all five languages and the install tip (second visit) waits for the first scroll; 3D is
+  listed in the Pro card and nothing spills out of the price cards; the homepage shows a real rider page and body text of at
   least 15px; the FAQ, the install tip and the builder windows use the shared timing and still work in a
   browser without it; a window closed right away is really gone; an empty rider shows an invitation that
   is not printed; Pro activation shows a tick once; a new row is marked; every guide has one picture or

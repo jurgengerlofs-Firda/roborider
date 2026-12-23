@@ -7,7 +7,9 @@ const fs = require('fs');
 const BASE = (process.argv[2] || 'http://localhost:8765').replace(/\/$/, '');
 const OUT = process.argv[3] || '.';
 const LOCAL = /localhost|127\.0\.0\.1/.test(BASE);
-const ONLY = process.env.SITE_CHECK_ONLY || ''; /* SITE_CHECK_ONLY=polish skips the long walk-through */
+/* SITE_CHECK_ONLY=polish skips the long walk-through; =laptop, =iphone or =iphone-sideways runs only that walk-through,
+   so the parts can run next to each other */
+const ONLY = process.env.SITE_CHECK_ONLY || '';
 const results = [];
 const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, note: note || '' });
 
@@ -27,6 +29,8 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
     /* third parties are not what we are testing, and analytics must not count our own checks */
     await page.route(/goatcounter|gc\.zgo\.org|lemonsqueezy/, r => r.abort());
     if (LOCAL) await page.route(/supabase|fonts\.g/, r => r.abort());
+    /* the install tip only shows from the second visit on */
+    if (tag === 'polish') await page.addInitScript(() => { try { if (!localStorage.getItem('rr_visits')) localStorage.setItem('rr_visits', '1'); } catch (e) {} });
     await page.addInitScript(pro => { try { if (pro) localStorage.setItem('rr_pro', 'test'); } catch (e) {} }, pro);
     const cdp = await ctx.newCDPSession(page);
     const touch = async frames => {
@@ -52,7 +56,7 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
     return null;
   }
 
-  for (const [fmt, ctxOpt, isTouch] of ONLY ? [] : formats) {
+  for (const [fmt, ctxOpt, isTouch] of formats.filter(f => !ONLY || f[0] === ONLY)) {
     /* ---------- homepage (free visitor) ---------- */
     let { ctx, page, touch } = await open(ctxOpt, false, fmt);
     await page.goto(BASE + '/index.html'); await page.waitForTimeout(1500);
@@ -134,6 +138,12 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
     }
   }
 
+  const report = () => {
+    for (const r of results) console.log((r.pass ? 'OK   ' : 'FAIL ') + '| ' + r.fmt + ' | ' + r.what + (r.note ? ' | ' + r.note : ''));
+    console.log('PROBLEMS: ' + results.filter(r => !r.pass).length);
+  };
+  if (formats.some(f => f[0] === ONLY)) { await browser.close(); return report(); }
+
   /* ---------- less motion: with "reduce motion" on, nothing loops or runs long and nothing stays hidden ----------
      SITE_CHECK_MOTION=full runs the same round with motion allowed, to prove the check can fail. */
   const reduce = process.env.SITE_CHECK_MOTION !== 'full';
@@ -197,8 +207,8 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
     ok('polish', 'heading font keeps its full fallback list', (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--display'))).includes('Segoe UI'));
     ok('polish', 'phone: navigation is one row', (await page.evaluate(() => document.querySelector('nav').getBoundingClientRect().height)) <= 80);
     for (const l of ['en', 'nl', 'de', 'fr', 'es']) {
-      const r = await page.evaluate(l => { setLang(l); const bs = [document.querySelector('.hero h1'), ...document.querySelectorAll('.hero .cta a')].map(e => Math.round(e.getBoundingClientRect().bottom)); return { low: Math.max(...bs), ih: innerHeight, n: bs.length }; }, l);
-      ok('polish', 'phone: headline and both buttons are above the fold: ' + l, r.n === 3 && r.low <= r.ih, 'lowest at ' + r.low + 'px on a ' + r.ih + 'px screen');
+      const r = await page.evaluate(l => { setLang(l); const bs = [document.querySelector('.hero h1'), ...document.querySelectorAll('.hero .cta a, .hero .hero-alt')].map(e => Math.round(e.getBoundingClientRect().bottom)); return { low: Math.max(...bs), ih: innerHeight, n: bs.length }; }, l);
+      ok('polish', 'phone: headline, button and sample link are above the fold: ' + l, r.n === 3 && r.low <= r.ih, 'lowest at ' + r.low + 'px on a ' + r.ih + 'px screen');
     }
     await page.evaluate(() => setLang('en'));
     await page.screenshot({ path: `${OUT}/polish-phone-home.png` });
@@ -207,22 +217,22 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
     await ctx.close();
   }
   for (const [name, fmtOpt] of [['laptop', laptop], ['phone', iphone]]) {
-    /* homepage: the newest features are listed, in every language, without spilling out of their cards */
+    /* homepage: 3D is in the Pro card, in every language, without spilling out of the price cards */
     const { ctx, page } = await open(fmtOpt, false, 'polish');
     await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
     for (const l of ['en', 'nl', 'de', 'fr', 'es']) {
       const r = await page.evaluate(l => {
         setLang(l);
         const txt = k => { const e = document.querySelector('[data-i="' + k + '"]'); return e ? e.textContent.trim().length : 0; };
-        const spill = [...document.querySelectorAll('#features .card, .plan.feat')].filter(e => e.scrollWidth > e.clientWidth + 1).length;
-        return { have: ['f7_h', 'f7_p', 'f8_h', 'f8_p', 'p2_5'].every(k => txt(k) > 3), spill };
+        const spill = [...document.querySelectorAll('.plan')].filter(e => e.scrollWidth > e.clientWidth + 1).length;
+        return { have: txt('p2_5') > 3, spill };
       }, l);
-      if (name === 'laptop') ok('polish', 'new features are on the homepage: ' + l, r.have);
-      ok('polish', name + ': feature cards do not overflow: ' + l, !r.spill, r.spill ? r.spill + ' too wide' : '');
+      if (name === 'laptop') ok('polish', '3D is in the Pro card: ' + l, r.have);
+      ok('polish', name + ': price cards do not overflow: ' + l, !r.spill, r.spill ? r.spill + ' too wide' : '');
     }
-    await page.evaluate(() => { setLang('de'); document.getElementById('features').scrollIntoView(); });
+    await page.evaluate(() => { setLang('de'); document.querySelector('.price-grid').scrollIntoView({ block: 'center' }); });
     await page.waitForTimeout(900);
-    await page.screenshot({ path: `${OUT}/polish-${name}-features.png` });
+    await page.screenshot({ path: `${OUT}/polish-${name}-pricing.png` });
     await ctx.close();
   }
   {
@@ -232,7 +242,7 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
     await page.evaluate(() => { const e = document.querySelector('.showcase'); if (e) e.scrollIntoView(); }); await page.waitForTimeout(1200);
     const r = await page.evaluate(() => {
       const i = document.querySelector('.showcase img');
-      const sizes = [...document.querySelectorAll('.send-item p, #features .card p, .step p')].map(e => parseFloat(getComputedStyle(e).fontSize));
+      const sizes = [...document.querySelectorAll('.send-item p, .step p')].map(e => parseFloat(getComputedStyle(e).fontSize));
       return { img: !!i && i.naturalWidth > 0 && (i.alt || '').length >= 20 && i.hasAttribute('width') && i.hasAttribute('height') && i.loading === 'lazy', min: Math.min(...sizes) };
     });
     ok('polish', 'homepage shows a real rider page', r.img);
@@ -384,6 +394,5 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
   try { const sw = await (await ctx.request.get(BASE + '/sw.js?cb=' + Date.now())).text(); ok('health', 'deployed version: ' + ((sw.match(/roborider-v\d+/) || ['unknown'])[0]), true); } catch (e) { ok('health', 'sw.js is readable', false); }
   await browser.close();
 
-  for (const r of results) console.log((r.pass ? 'OK   ' : 'FAIL ') + '| ' + r.fmt + ' | ' + r.what + (r.note ? ' | ' + r.note : ''));
-  console.log('PROBLEMS: ' + results.filter(r => !r.pass).length);
+  report();
 })();
