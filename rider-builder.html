@@ -100,6 +100,11 @@
      scroll container there and .mobile-tabs (z-index 30, sticky top:0) would overlap this
      sticky bar. Showing no nav there (the pre-redesign behaviour) beats showing a broken one. */
   @media(min-width:861px){
+    /* A sticky bar rests against the *padding* edge of its scroll container, so a padding-top on
+       .editor left a 40px strip above the bar with form content sliding through it. The same
+       breathing room as a spacer scrolls away and lets the bar sit flush. */
+    #editor{padding-top:0}
+    #editor::before{content:"";display:block;height:40px}
     body.deskNav #secNav{display:block;position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0;margin:0 0 16px;border-bottom:1px solid var(--hair)}
     .desknav{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
     .desknav.has-overflow{mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%)}
@@ -1941,11 +1946,23 @@ function jumpToSec(n){
   try{ editor.scrollTo({top:target,behavior:"smooth"}); }
   catch(e){ try{ editor.scrollTop=target; }catch(_){} }
   /* Safety net: a smooth scroll can silently no-op (element isn't the scroll container, or the
-     browser refuses the animation). Check once it should have finished and snap if nothing moved.
-     Tracked/cancelled so a second jumpToSec() within 600ms can't snap back to the first target. */
+     browser refuses the animation). Only step in once the editor has stopped moving: long jumps
+     animate for about a second, and setting scrollTop halfway leaves it at the wrong spot.
+     Cancelled by the next jump, and by the user scrolling themselves (see below). */
   clearTimeout(_jumpRT);
-  _jumpRT=setTimeout(function(){ try{ if(Math.abs(editor.scrollTop-target)>4) editor.scrollTop=target; }catch(e){} },600);
+  let last=editor.scrollTop, rest=0;
+  (function settle(){
+    _jumpRT=setTimeout(function(){
+      const now=editor.scrollTop;
+      rest=now===last?rest+1:0; last=now;
+      if(rest<3){ settle(); return; }
+      if(Math.abs(now-target)>4) editor.scrollTop=target;
+    },100);
+  })();
 }
+["wheel","touchstart","pointerdown","keydown"].forEach(function(ev){
+  window.addEventListener(ev,function(){ clearTimeout(_jumpRT); },{passive:true,capture:true});
+});
 window.addEventListener("resize",function(){ clearTimeout(_stepRT); _stepRT=setTimeout(function(){applySteps();fitPreview();},150); });
 
 /* ===================== Form ===================== */
