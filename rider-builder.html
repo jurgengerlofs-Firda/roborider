@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rider Builder — technical &amp; hospitality rider | RoboRider</title>
 <meta name="description" content="Build a clean technical &amp; hospitality rider in your browser: drag-and-drop stage plot, input list and polished PDF export. Free, in 5 languages.">
 <link rel="canonical" href="https://roborider.nl/rider-builder.html">
@@ -25,7 +25,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1b1a17">
+<meta name="theme-color" content="#f3f1ec">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -39,12 +39,20 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
+  /* phone feel: no grey flash on tap (every control has its own :active below), no pull-to-refresh that throws away
+     half-filled Quick start answers, no text growth when the phone is turned, no double-tap wait on controls */
+  html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body{overscroll-behavior:none}
+  /* the page now runs under the notch when the phone is held sideways; keep the content clear of it */
+  body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  button,a,select,summary,label,[role="button"]{touch-action:manipulation}
+  button,.btn,summary,.wzrow,.wz-radios label,.pl-el{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   body{font-family:var(--font);font-weight:400;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.5;letter-spacing:.1px;-webkit-font-smoothing:antialiased}
   button{font-family:inherit;cursor:pointer}
   .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;
     padding:18px 26px;background:var(--bg);border-bottom:1px solid var(--hair);flex-wrap:wrap}
   .logo{font-family:var(--display);font-weight:300;letter-spacing:5px;font-size:18px;color:var(--ink);text-transform:lowercase;display:flex;align-items:center;gap:11px;text-decoration:none;cursor:pointer}
-  .logo:hover{opacity:.7}
+  @media(hover:hover) and (pointer:fine){.logo:hover{opacity:.7}}
   .logo span{color:var(--ink)}
   .logomark{width:30px;height:30px;flex:0 0 30px}
   .topbar>span{color:var(--muted)!important}
@@ -52,14 +60,14 @@
   .langwrap{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
   .langwrap select{border:1px solid var(--hair);border-radius:0;padding:8px 8px;font-size:11px;background:transparent;color:var(--ink);font-family:var(--display);letter-spacing:1px}
   .btn{border:none;background:none;color:var(--soft);border-radius:0;padding:8px 4px;font-family:var(--display);font-size:10px;font-weight:400;letter-spacing:2px;text-transform:uppercase}
-  .btn:hover{color:var(--ink)}
+  @media(hover:hover) and (pointer:fine){.btn:hover{color:var(--ink)}}
   .btn.primary{background:var(--ink);color:var(--bg);padding:11px 22px;letter-spacing:2px}
-  .btn.primary:hover{background:#000;color:var(--bg)}
+  @media(hover:hover) and (pointer:fine){.btn.primary:hover{background:#000;color:var(--bg)}}
   .btn.ghost{border:1px solid var(--hair);padding:10px 16px}
-  .btn.ghost:hover{border-color:var(--ink)}
+  @media(hover:hover) and (pointer:fine){.btn.ghost:hover{border-color:var(--ink)}}
   .topmenu{display:contents}
   .topmenu-btn{display:none}
-  .layout{display:grid;grid-template-columns:minmax(340px,1fr) minmax(380px,1.05fr);gap:0;height:calc(100vh - 69px)}
+  .layout{display:grid;grid-template-columns:minmax(340px,1fr) minmax(380px,1.05fr);gap:0;height:calc(100vh - 69px);height:calc(100dvh - 69px)}
   .mobile-tabs{display:none}
   /* Desktop topbar triage (2026-09-14): keep only Pro + language always visible next to Export PDF;
      the occasional actions (account, new, example, translate, polish, open, save) move behind
@@ -106,7 +114,7 @@
     .desknav{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
     .desknav.has-overflow{mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%)}
     .secnavitem{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--hair);background:var(--bg);border-radius:2px;padding:6px 10px;font-family:var(--display);font-size:11px;letter-spacing:.3px;color:var(--soft);cursor:pointer}
-    .secnavitem:hover{border-color:var(--clay);color:var(--clay-text)}
+    @media(hover:hover) and (pointer:fine){.secnavitem:hover{border-color:var(--clay);color:var(--clay-text)}}
     .secnavitem .num{color:var(--muted);font-size:10px}
     .secnavitem .dot{width:6px;height:6px;border-radius:50%;background:var(--hair);flex:0 0 auto}
     .secnavitem .dot.on{background:var(--clay)}
@@ -118,7 +126,7 @@
     .topmenu.open{display:flex}
     .topmenu .btn{width:100%;text-align:left;border:none;padding:12px 12px;font-size:12px}
     .topmenu .btn.ghost{border:none}
-    .topmenu .btn:hover{background:var(--hair)}
+    @media(hover:hover) and (pointer:fine){.topmenu .btn:hover{background:var(--hair)}}
     .topmenu .langwrap{width:100%;justify-content:space-between;padding:8px 12px 10px}
     .topmenu .langwrap select{padding:9px 8px;font-size:13px}
     .topmenu #btnPro{padding:12px}
@@ -160,9 +168,10 @@
   .ai-box textarea{width:100%;min-height:64px;border:none;border-bottom:1px solid var(--ink);border-radius:0;padding:8px 0;font-family:inherit;font-size:14px;font-weight:300;resize:vertical;background:transparent;color:var(--ink)}
   .ai-box textarea:focus{outline:none}
   .ai-box .btn{background:none;border:1px solid var(--ink);color:var(--ink);padding:10px 18px}
-  .ai-box .btn:hover{background:var(--ink);color:var(--bg)}
+  @media(hover:hover) and (pointer:fine){.ai-box .btn:hover{background:var(--ink);color:var(--bg)}}
   .wiz-kick{font-family:var(--display);font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);font-weight:400}
   .wiz-desc{margin:0 0 14px;color:var(--soft);font-size:13.5px;font-weight:300;line-height:1.6}
+  .wiz-ex{display:none;border:none;background:none;padding:0;min-height:44px;margin:-8px 0 0;font:inherit;font-size:14px;color:var(--clay-text);text-decoration:underline;text-underline-offset:3px;text-align:left}
   .wz-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin:4px 0 2px}
   .wzrow{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13px;font-weight:300;cursor:pointer}
   .wzrow input[type=checkbox]{width:16px;height:16px;flex:0 0 16px;accent-color:var(--ink);cursor:pointer}
@@ -183,7 +192,7 @@
   /* left padding must equal where the summary's title starts: 22px summary padding + 24px .num + 16px gap */
   .sec-body{padding:0 22px 28px 62px}
   .secinfo{flex:0 0 auto;width:21px;height:21px;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--muted);font-family:var(--display);font-style:italic;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
-  .secinfo:hover{border-color:var(--clay);color:var(--clay)}
+  @media(hover:hover) and (pointer:fine){.secinfo:hover{border-color:var(--clay);color:var(--clay)}}
   .sechelp{background:var(--paper2);border-left:2px solid var(--clay);padding:11px 14px;margin:0 0 18px;font-size:13px;color:var(--soft);line-height:1.55}
   label.fld{display:block;margin:20px 0 7px;font-family:var(--display);font-size:11.5px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--ink)}
   input[type=text],input[type=date],input[type=number],textarea,select{
@@ -200,7 +209,7 @@
   .mini{border:none;background:none;border:1px solid var(--hair);border-radius:0;width:30px;height:34px;font-size:15px;color:var(--muted);flex:0 0 30px}
   .rowctl{display:flex;gap:4px;flex:0 0 auto}
   .mini2{border:1px solid var(--hair);background:none;border-radius:0;width:24px;height:34px;font-size:11px;color:var(--muted);padding:0}
-  .mini2:hover{border-color:var(--ink);color:var(--ink)}
+  @media(hover:hover) and (pointer:fine){.mini2:hover{border-color:var(--ink);color:var(--ink)}}
   .add{margin-top:10px;font-family:var(--display);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);background:none;border:1px solid var(--hair);border-radius:0;padding:10px;width:100%;font-weight:400}
   .chno{flex:0 0 30px;height:34px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:11px;color:var(--muted);border:1px solid var(--hair);background:none}
   .bulkrow{display:flex;align-items:center;gap:8px;margin-top:10px}
@@ -208,7 +217,7 @@
   .sugg{position:fixed;z-index:9999;background:#fff;border:1px solid var(--hair);box-shadow:0 8px 24px rgba(0,0,0,.12);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
   .sugg-opt{padding:10px 12px;font-size:13px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--hair)}
   .sugg-opt:last-child{border-bottom:none}
-  .sugg-opt:hover{background:#f5f2ea}
+  @media(hover:hover) and (pointer:fine){.sugg-opt:hover{background:#f5f2ea}}
   .stchk{display:flex;align-items:center;gap:3px;font-family:var(--display);font-size:9px;letter-spacing:1px;color:var(--muted);flex:0 0 auto;cursor:pointer}
   .stchk input{margin:0}
   .calcrow{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:0 0 6px}
@@ -223,14 +232,14 @@
     #preview table.grid{width:100%;table-layout:auto;min-width:0;font-size:12px}
     #preview table.grid th,#preview table.grid td{padding:5px 7px;word-break:normal;overflow-wrap:normal}
   }
-  .add:hover{border-color:var(--ink);color:var(--ink)}
+  @media(hover:hover) and (pointer:fine){.add:hover{border-color:var(--ink);color:var(--ink)}}
   .hint{font-size:11px;color:var(--muted);margin-top:4px}
   .save-ind{font-family:var(--display);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
   .topbar .btn.procta{color:var(--clay-text);border:1px solid var(--clay);padding:7px 12px}
-  .topbar .btn.procta:hover{background:var(--clay);color:#fff}
+  @media(hover:hover) and (pointer:fine){.topbar .btn.procta:hover{background:var(--clay);color:#fff}}
   .topbar .btn.proactive{background:var(--clay);color:#fff;border:1px solid var(--clay);padding:7px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .topbar .btn.proactive:hover{background:#875f45;color:#fff}
-  .topbar .btn.procta:hover{background:var(--clay);color:#fff}
+  @media(hover:hover) and (pointer:fine){.topbar .btn.proactive:hover{background:#875f45;color:#fff}}
+  @media(hover:hover) and (pointer:fine){.topbar .btn.procta:hover{background:var(--clay);color:#fff}}
   body.free #preview .page,body.free #printDoc .sheet{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='185'%3E%3Ctext%20x='8'%20y='112'%20transform='rotate(-27%20150%2092)'%20font-family='Arial,sans-serif'%20font-size='22'%20font-weight='bold'%20fill='%231b1a17'%20fill-opacity='0.11'%3ERoboRider%20FREE%3C/text%3E%3C/svg%3E");background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .wmark{display:none;margin-top:26px;border-top:1px solid var(--clay);padding-top:8px;font-family:var(--display);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--clay-text);text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .wmark a{color:var(--clay-text);text-decoration:none}
@@ -240,11 +249,11 @@
   .doc-qr-lbl{display:none}
   .onboard{display:flex;align-items:flex-start;gap:10px;background:#f6f1e9;border:1px solid #e3d6bf;border-left:3px solid var(--clay);padding:11px 13px;margin-bottom:18px;font-size:12.5px;color:var(--soft);line-height:1.5}
   .onboard button{margin-left:auto;flex:0 0 auto;border:none;background:none;font-size:16px;line-height:1;color:var(--muted);cursor:pointer;padding:0 2px}
-  .onboard button:hover{color:var(--ink)}
+  @media(hover:hover) and (pointer:fine){.onboard button:hover{color:var(--ink)}}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
   .chips-lbl{font-family:var(--display);font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-right:3px}
   .chip{font-family:var(--display);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;border:1px solid var(--hair);background:none;border-radius:0;padding:8px 13px;font-weight:400;color:var(--soft);cursor:pointer}
-  .chip:hover{border-color:var(--ink);color:var(--ink)}
+  @media(hover:hover) and (pointer:fine){.chip:hover{border-color:var(--ink);color:var(--ink)}}
   .color-presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
   .swatch{width:24px;height:24px;border-radius:0;border:1px solid var(--hair);cursor:pointer}
   .essbadge{display:inline-block;margin-left:9px;font-family:var(--display);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--clay-text);border:1px solid var(--clay);padding:2px 6px;vertical-align:middle;white-space:nowrap}
@@ -323,7 +332,8 @@
   /* ---------- Stage plot editor ---------- */
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
   .modal-bg.open{display:flex}
-  .modal{background:var(--bg);border-radius:0;width:min(960px,97vw);max-height:95vh;display:flex;flex-direction:column;overflow:hidden}
+  .modal:focus{outline:none}
+  .modal{background:var(--bg);border-radius:0;width:min(960px,97vw);max-height:95dvh;display:flex;flex-direction:column;overflow:hidden}
   .modal-head{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--hair);flex-wrap:wrap}
   .band-box{margin-top:18px;border-top:1px solid var(--hair);padding-top:14px}
   .band-box h4{font-family:var(--display);font-weight:500;font-size:15px;margin:0 0 4px;color:var(--ink)}
@@ -335,14 +345,14 @@
   .pro-feats li.pro-note{padding-left:0;margin-top:8px;font-size:12px;color:var(--muted)}
   .pro-feats li.pro-note::before{content:none}
   .modal-head .btn{background:none;color:var(--soft);border:none}
-  .modal-head .btn:hover{color:var(--ink)}
+  @media(hover:hover) and (pointer:fine){.modal-head .btn:hover{color:var(--ink)}}
   .modal-head .btn.primary{background:var(--ink);color:var(--bg);padding:10px 20px}
   .modal-head .btn.ghost{border:1px solid var(--hair)}
   .modal-head h3{margin:0;font-family:var(--display);font-weight:300;font-size:20px;letter-spacing:.5px}
   .modal-head .spacer{flex:1}
   .palette{display:flex;flex-wrap:wrap;gap:7px;padding:14px 20px;border-bottom:1px solid var(--hair);background:none}
   .palette button{font-family:var(--display);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;border:1px solid var(--hair);background:none;border-radius:0;padding:8px 12px;font-weight:400;color:var(--soft)}
-  .palette button:hover{border-color:var(--ink);color:var(--ink)}
+  @media(hover:hover) and (pointer:fine){.palette button:hover{border-color:var(--ink);color:var(--ink)}}
   .pal-cats{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:2px 16px;margin-bottom:4px}
   .palette .pal-cats button{border:none;border-bottom:2px solid transparent;padding:4px 0 5px;font-size:10.5px;letter-spacing:1.6px;color:var(--muted)}
   .palette .pal-cats button.on{color:var(--ink);border-bottom-color:var(--clay)}
@@ -366,14 +376,16 @@
   .pl-el.sel .pl-shape{box-shadow:0 0 0 2px var(--clay)}
   .pl-ctl{position:absolute;top:-9px;width:19px;height:19px;border-radius:50%;border:none;color:#fff;font-size:12px;line-height:19px;
     text-align:center;cursor:pointer;display:none;z-index:6;padding:0}
-  .pl-el:hover .pl-ctl,.pl-el.sel .pl-ctl{display:block}
+  .pl-el.sel .pl-ctl{display:block}
+  @media(hover:hover) and (pointer:fine){.pl-el:hover .pl-ctl{display:block}}
   .pl-del{right:-9px;background:var(--ink)}
   .pl-rot{left:-9px;background:var(--clay)}
   .pl-rotval{position:absolute;top:-34px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--display);font-size:11px;letter-spacing:.5px;padding:3px 7px;border-radius:2px;white-space:nowrap;display:none;pointer-events:none;z-index:7}
   .pl-rotval.show{display:block}
   .pl-resize{position:absolute;right:-7px;bottom:-7px;width:15px;height:15px;background:#fff;border:2px solid var(--clay);
     border-radius:0;cursor:nwse-resize;display:none;z-index:6}
-  .pl-el:hover .pl-resize,.pl-el.sel .pl-resize{display:block}
+  .pl-el.sel .pl-resize{display:block}
+  @media(hover:hover) and (pointer:fine){.pl-el:hover .pl-resize{display:block}}
   /* alignment guides + size-match highlight */
   .pl-guide{position:absolute;background:var(--clay);z-index:98;display:none;pointer-events:none;opacity:.85}
   .pl-guide.v{top:0;bottom:0;width:1px}
@@ -436,7 +448,6 @@
   .pt-props input[type=range]{width:110px;accent-color:var(--clay)}
   .pt-props output{min-width:44px;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.5px}
   .pt-props label[hidden]{display:none}
-  .plot-tools #ptMore{display:none}
   /* live 3D stage in the rider preview. The PDF always carries the 2D plot, and with Pro a 3D still under it */
   .plot-live-bar{display:flex;align-items:center;gap:12px;margin:4px 0 8px;flex-wrap:wrap}
   .plot-live-bar .plot-view button{font-family:var(--display);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;border:none;background:none;color:var(--soft);padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
@@ -453,8 +464,7 @@
   #printDoc .plot-shot{display:block;width:100%;height:auto;margin-top:4mm}
   .stage3d.prev{max-height:none;min-height:0}
   @media(max-width:820px){
-    #plotModal .modal{width:100vw;height:100dvh;max-width:none;max-height:none}
-    .modal{width:94vw;max-height:88vh}
+    .modal{width:94vw;max-height:88dvh}
     .modal-bg:not(#plotModal) .modal{overflow-y:auto;-webkit-overflow-scrolling:touch}
     input,select,textarea{font-size:16px!important}
     .mini{width:36px;height:38px}
@@ -462,48 +472,66 @@
     .secinfo{width:26px;height:26px;font-size:14px}
     .chip{padding:10px 14px}
     #tagline{display:none}
-    .stage-scroll{flex:1;padding:12px}
-    .stage3d{flex:1;aspect-ratio:auto;max-height:none;min-height:0}
-    .stage3d.prev{flex:none;aspect-ratio:16/10}
-    .plot-tools #ptMore{display:flex}
-    .pt-props{display:none}
-    .plot-tools.props-open .pt-props{display:flex}
-    .pt-props input[type=range]{width:150px}
-    .palette{display:none;gap:6px;padding:10px 14px;max-height:42vh;overflow:auto;border-bottom:1px solid var(--hair)}
-    #plotModal.pal-open .palette{display:flex}
-    .palette button{padding:11px 12px;font-size:11px}
-    .pal-toggle{display:block;width:calc(100% - 32px);margin:12px 16px 0;padding:13px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);
-      font-family:var(--display);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
-    #plotModal.pal-open .pal-toggle{background:var(--bg);color:var(--ink)}
-    .plot-bar .plot-hint{display:none}
-    .plot-list{display:none}
-    .rotate-tip{display:block;text-align:center;font-size:11px;color:var(--muted);padding:7px 12px 2px}
-    .plot-tools{position:fixed;left:0;right:0;bottom:0;z-index:120;border-top:1px solid var(--hair);box-shadow:0 -10px 26px -18px rgba(0,0,0,.55)}
+  }
+  /* Stage plot editor on a phone. The stage comes first; below it (phone sideways: beside it) sits one tray that
+     shows either the elements to add or the tools for the selected element. */
+  @media(max-width:820px),(max-width:960px) and (max-height:520px){
+    #plotModal{padding:0}
+    #plotModal .modal{width:100%;height:100dvh;max-width:none;max-height:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+    #plotModal .modal-head{flex-wrap:nowrap;gap:8px;padding:8px 12px}
+    #plotModal .modal-head h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    #plotModal .modal-head .btn{min-height:44px;padding:0 14px;letter-spacing:1.2px;font-size:11px;border-radius:2px}
+    #plotModal .plot-view button{min-height:42px;padding:0 16px}
+    #plotModal .stage-scroll{order:1;flex:0 0 auto;height:max(calc(62.5vw + 12px),42dvh);padding:6px;display:flex;overscroll-behavior:contain}
+    #plotModal .stagecanvas{margin:auto;flex:0 0 auto;width:min(100%,calc((42dvh - 12px)*1.6));min-width:min(100%,calc(100vw - 12px))}
+    #plotModal .stage3d{order:1;flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:0}
+    #plotModal .plot-bar{order:2;gap:10px;padding:8px 12px;border-top:1px solid var(--hair)}
+    #plotModal .plot-bar .plot-hint{display:none}
+    #plotModal .plot-zoom button,#plotModal .plot-live-btn{min-width:40px;height:40px;padding:0 6px}
+    #plotModal .plot-live-btn{padding:0 10px}
+    #plotModal .rotate-tip{display:block;flex:1;min-width:0;text-align:right;font-size:12px;line-height:1.35;color:var(--soft)}
+    #plotModal .pal-toggle{display:none;margin-left:auto;min-width:0;height:40px;padding:0 12px;border:1px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--bg);
+      font-family:var(--display);font-size:11px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+    #plotModal.has-sel .pal-toggle{display:block}
+    #plotModal.is3d.has-sel .plot-live-btn{display:none}   /* room for the add button */
+    #plotModal.has-sel .rotate-tip,#plotModal.has-sel .palette,#plotModal .plot-list{display:none}
+    #plotModal .palette,#plotModal .plot-tools{order:3;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;border:none;border-top:1px solid var(--hair);background:var(--bg)}
+    #plotModal .palette{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 14px}
+    #plotModal .palette button{min-height:44px;padding:6px 10px;font-size:11.5px;letter-spacing:.6px;line-height:1.25;text-align:left;color:var(--ink);background:#fff;border-radius:2px}
+    #plotModal .palette .pal-cats{grid-column:1/-1;position:sticky;top:0;z-index:1;flex-wrap:nowrap;gap:18px;margin:0 -12px;padding:0 12px;overflow-x:auto;scrollbar-width:none;background:var(--bg)}
+    #plotModal .palette .pal-cats::-webkit-scrollbar{display:none}
+    #plotModal .palette .pal-cats button{flex:0 0 auto;background:none;border-radius:0;padding:0;color:var(--soft)}
+    #plotModal .palette .pal-cats button.on{color:var(--ink)}
+    #plotModal .plot-tools:not([hidden]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:12px}
+    #plotModal .pt-group{display:contents}
+    #plotModal .plot-tools button{width:auto;height:44px}
+    #plotModal .pt-editing{grid-column:1/6;grid-row:1;align-self:center;margin:0;text-align:left;font-size:14px;letter-spacing:.5px;text-transform:none;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #plotModal #ptDuplicate,#plotModal #ptDelete{grid-row:1}
+    #plotModal #ptEditLabel{display:none}   /* the label field is right below */
+    #plotModal .pt-props{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:6px;padding-top:4px}
+    #plotModal .pt-props label:not([hidden]){display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;min-height:44px;font-size:11px;letter-spacing:.8px}
+    #plotModal .pt-props input[type=text],#plotModal .pt-props select{grid-column:2/-1;width:100%;font-size:16px!important}
+    #plotModal .pt-props input[type=range]{width:100%;height:32px}
+    /* 3D: the stage takes what the tray leaves */
+    #plotModal.is3d .palette,#plotModal.is3d .plot-tools{flex:0 0 36dvh}
     .pl-ctl,.pl-resize{display:none!important}
   }
-  @media(max-width:820px) and (orientation:landscape){
-    .rotate-tip{display:none}
-  }
-  /* 3D on a phone: the tools sit under the stage instead of on top of it, so the stage stays in view */
-  @media(max-width:820px){
-    #plotModal.is3d .plot-tools{position:static;box-shadow:none;gap:8px;padding:8px 10px}
-    #plotModal.is3d .plot-tools button{width:40px;height:40px;font-size:16px}
-    #plotModal.is3d .pt-editing{display:none}
-    #plotModal.is3d .pt-props{gap:6px 14px;max-height:30dvh;overflow:auto}
-    #plotModal.is3d .stage3d{min-height:150px}
-  }
-  @media(max-width:920px) and (orientation:landscape) and (max-height:520px){
-    #plotModal .modal-head{padding:6px 14px;gap:10px}
-    #plotModal .modal-head h3{font-size:15px}
-    #plotModal .modal-head .btn{padding:7px 12px}
-    #plotModal .plot-view button{min-height:30px;padding:5px 12px}
-    #plotModal.is3d .pal-toggle{margin:6px 14px 0;padding:8px}
-    #plotModal.is3d .plot-bar{padding:6px 14px 0}
-    #plotModal.is3d .plot-tools{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:6px 10px}
-    #plotModal.is3d .plot-tools button{width:36px;height:36px;flex:0 0 auto}
-    #plotModal.is3d .plot-tools.props-open{flex-wrap:wrap}
-    #plotModal.is3d .pt-props{max-height:34dvh}
-    #plotModal.is3d .stage3d{min-height:110px}
+  /* phone sideways: stage on the left at full height, tray on the right */
+  @media(max-width:960px) and (max-height:520px) and (orientation:landscape){
+    #plotModal .modal{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,34%,310px);grid-template-rows:auto auto minmax(0,1fr);
+      padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+    #plotModal .modal-head{grid-column:1/-1;padding:4px 10px}
+    #plotModal .stage-scroll,#plotModal .stage3d{grid-column:1;grid-row:2/4;height:auto;min-height:0}
+    #plotModal .stagecanvas{min-width:0;width:min(100%,calc((100dvh - 53px - 12px - env(safe-area-inset-bottom,0px))*1.6))}
+    #plotModal .plot-bar{grid-column:2;grid-row:2;gap:6px;padding:8px;border-left:1px solid var(--hair);border-top:none}
+    #plotModal .palette,#plotModal .plot-tools{grid-column:2;grid-row:3;border-left:1px solid var(--hair)}
+    #plotModal .plot-tools:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px}
+    #plotModal .pt-editing{grid-column:1/3}
+    #plotModal .pt-props label:not([hidden]){grid-template-columns:70px minmax(0,1fr) auto}
+    #plotModal .rotate-tip{display:none}
+    #plotModal.watch3d .stage3d{grid-column:1/-1}
+    #plotModal.has-sel #plotZoomLbl,#plotModal.has-sel .plot-live-btn{display:none}   /* room for the add button */
+    #plotModal .pal-toggle{padding:0 6px;font-size:10.5px;letter-spacing:0}
   }
   .pdf-how{margin:0 0 18px;padding:12px 14px;background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--clay);font-size:13px;line-height:1.55;color:var(--ink)}
   .pdf-how:empty{display:none}
@@ -622,7 +650,21 @@
     .repeat.rep-qty{grid-template-columns:1fr 92px}
     .repeat.rep-one{grid-template-columns:1fr}
     .repeat .stchk{align-self:end;min-height:46px;font-size:13px;letter-spacing:.5px;color:var(--ink);gap:8px}
+    .preview-wrap{padding:12px}   /* the desktop 30px comes later in this file and pushed the page off the right edge */
+    #btnPdf{white-space:nowrap;padding-left:14px;padding-right:14px;letter-spacing:1.2px}
+    /* Quick start: full-size rows, and a number only for what is on stage */
+    .wzrow{min-height:46px;padding:0;gap:12px;font-size:15px}
+    .wzrow input[type=checkbox]{width:22px;height:22px;flex-basis:22px}
+    .wzrow input[type=number]{width:52px;min-height:38px;padding:4px;text-align:center;background:var(--paper2)}
+    .wzrow input[type=checkbox]:not(:checked)~input[type=number]{visibility:hidden}
+    .wz-radios{gap:0 22px;margin:0}
+    .wz-radios label{min-height:46px;font-size:15px}
+    .wz-radios input[type=radio]{width:20px;height:20px;margin:0}
+    /* with the tap flash gone, every control answers the finger itself */
+    .chip:active,.add:active,.mini:active,.mini2:active,.secchip:active,.secinfo:active,.mobile-tabs button:active,#stepMini:active,.palette button:active,.wiz-ex:active{background:var(--hair)}
+    @media screen{html:has(.modal-bg.open){overflow:hidden}}   /* the page behind a window stays put; never in print */
   }
+  @media(max-width:389px){ .topbar{gap:8px} #btnPdf{white-space:normal;letter-spacing:.6px;padding:8px 10px;min-width:0} .logo{letter-spacing:1.5px;gap:7px} #plotModal .pal-toggle{padding:0 6px;font-size:10px;letter-spacing:0} }
   @media(max-width:820px){
     /* step header scrolls away with the page; only the slim #stepMini bar sticks (see applySteps) */
     body.stepmode #secNav{position:static;padding:6px 0 16px;margin:0 0 4px;border-bottom:1px solid var(--hair)}
@@ -642,8 +684,14 @@
     body.stepmode #stepNav{margin:28px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:10px;box-shadow:0 -6px 16px rgba(27,26,23,.05)}
     body.stepmode #stepNav .btn{min-height:50px;padding:12px 10px;font-size:12px;letter-spacing:1px;line-height:1.3;border-radius:4px;overflow:hidden;text-overflow:ellipsis}
     body.stepmode #stepNav .btn.ghost{flex:0 0 32%}
-    body.stepmode #stepMini{display:flex;position:fixed;left:0;right:0;top:var(--miniTop,47px);z-index:25;align-items:center;gap:10px;width:100%;border:none;border-bottom:1px solid var(--hair);background:var(--bg);padding:10px 16px 11px;font-family:var(--display);font-size:13px;letter-spacing:.3px;color:var(--ink);text-align:left;cursor:pointer;transform:translateY(-120%);opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease}
+    body.stepmode #stepMini{display:flex;position:fixed;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);top:var(--miniTop,47px);z-index:25;align-items:center;gap:10px;border:none;border-bottom:1px solid var(--hair);background:var(--bg);padding:10px 16px 11px;font-family:var(--display);font-size:13px;letter-spacing:.3px;color:var(--ink);text-align:left;cursor:pointer;transform:translateY(-120%);opacity:0;pointer-events:none;transition:transform var(--dur-press) var(--ease-out),opacity var(--dur-press) var(--ease-out)}
     body.stepmode #stepMini.show{transform:none;opacity:1;pointer-events:auto}
+    /* empty rider: Quick start is the whole screen, with its own button in the bar below */
+    body.wizstart #secNav,body.wizstart #formMount,body.wizstart #stepMini,body.wizstart #onboard,body.wizstart .wiz-build{display:none!important}
+    body.wizstart .ai-box{margin-bottom:0}
+    body.wizstart .wiz-ex{display:block}
+    body.wizstart #stepNav .btn.ghost{flex-basis:36%}
+    body.stepmode:not(.wizstart) #wizard{display:none!important}
     #stepMini .sm-n{color:var(--clay-text);font-weight:500;white-space:nowrap}
     #stepMini .sm-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #stepMini .sm-c{color:var(--soft);font-size:12px;white-space:nowrap}
@@ -728,7 +776,6 @@ body.shared .preview-wrap{max-width:900px;margin:0 auto;}
       <button class="btn ghost" id="plotClear" onclick="clearPlot()"></button>
       <button class="btn primary" id="plotDone" onclick="closePlotModal()"></button>
     </div>
-    <button type="button" class="pal-toggle" id="plotAddBtn" onclick="togglePalette()">+ <span id="plotAddLbl">Add element</span></button>
     <div class="palette" id="plotPalette"></div>
     <div class="plot-bar">
       <div class="plot-hint" id="plotHint"></div>
@@ -738,8 +785,9 @@ body.shared .preview-wrap{max-width:900px;margin:0 auto;}
         <button type="button" id="plotZoomLbl" onclick="plotZoomReset()">100%</button>
         <button type="button" id="plotZoomIn" onclick="plotZoomBy(0.25)">+</button>
       </div>
+      <div class="rotate-tip" id="rotateTip"></div>
+      <button type="button" class="pal-toggle" id="plotAddBtn" onclick="showPalette()">+ <span id="plotAddLbl">Add element</span></button>
     </div>
-    <div class="rotate-tip" id="rotateTip"></div>
     <div class="stage-scroll" id="stageScroll">
       <div class="stagecanvas" id="stagecanvas" onclick="if(event.target===this){selPlot=null;highlightSel();}">
         <div class="stage-front" id="stageFront"></div>
@@ -751,21 +799,20 @@ body.shared .preview-wrap{max-width:900px;margin:0 auto;}
     <div class="plot-tools" id="plotTools" hidden>
       <div class="pt-editing" id="ptEditing"></div>
       <div class="pt-group">
-        <button type="button" id="ptLeft" onclick="plotNudge(-1,0)">◀</button>
-        <button type="button" id="ptUp" onclick="plotNudge(0,-1)">▲</button>
-        <button type="button" id="ptDown" onclick="plotNudge(0,1)">▼</button>
-        <button type="button" id="ptRight" onclick="plotNudge(1,0)">▶</button>
+        <button type="button" id="ptLeft" onclick="plotNudge(-1,0)"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button>
+        <button type="button" id="ptUp" onclick="plotNudge(0,-1)"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
+        <button type="button" id="ptDown" onclick="plotNudge(0,1)"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5"/></svg></button>
+        <button type="button" id="ptRight" onclick="plotNudge(1,0)"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
       </div>
       <div class="pt-group">
-        <button type="button" id="ptSmaller" onclick="plotSize(-1)">－</button>
-        <button type="button" id="ptBigger" onclick="plotSize(1)">＋</button>
-        <button type="button" id="ptRotate" onclick="plotRotateSel()">↻</button>
+        <button type="button" id="ptSmaller" onclick="plotSize(-1)"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+        <button type="button" id="ptBigger" onclick="plotSize(1)"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>
+        <button type="button" id="ptRotate" onclick="plotRotateSel()"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M15.5 7A6.5 6.5 0 1 0 16.5 10M16 3v4h-4"/></svg></button>
       </div>
       <div class="pt-group">
-        <button type="button" id="ptDuplicate" onclick="plotDuplicateSel()">⧉</button>
-        <button type="button" id="ptEditLabel" onclick="plotEditLabelSel()">✎</button>
-        <button type="button" class="pt-del" id="ptDelete" onclick="plotDeleteSel()">🗑</button>
-        <button type="button" id="ptMore" aria-expanded="false" onclick="togglePlotProps()">⚙</button>
+        <button type="button" id="ptDuplicate" onclick="plotDuplicateSel()"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M7 7h9v9H7zM4 13V4h9"/></svg></button>
+        <button type="button" id="ptEditLabel" onclick="plotEditLabelSel()"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8z"/></svg></button>
+        <button type="button" class="pt-del" id="ptDelete" onclick="plotDeleteSel()"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6"/></svg></button>
       </div>
       <div class="pt-props" id="ptProps">
         <label><span id="ppLabelT"></span><input type="text" id="ppLabel" oninput="plotProp('label',this.value)"></label>
@@ -931,7 +978,7 @@ const I18N = {
     ai_ph:"Paste text from your existing rider, or type e.g.: '4-piece band, drummer type 1 diabetes, buy-out €25, travel party 8, contact Alex booking@example.com +31 6 12 34 56 78'",
     ai_btn:"Auto-fill",
     ai_empty:"Paste some text first.", ai_recognized:"Recognized: ", ai_check:". Check and complete.", ai_none:"Nothing recognized automatically — fill in manually.",
-    wiz_title:"Quick start", wiz_generator:"Auto-generator", wiz_desc:"Answer a few questions and we'll build your input list, stage plot and a technical starting point — then fine-tune anything in the sections below.",
+    wiz_title:"Quick start", wiz_generator:"Auto-generator", wiz_desc:"Answer a few questions and we'll build your input list, stage plot and a technical starting point — then fine-tune anything you like.",
     wiz_name:"Band / artist name", wiz_members:"Who's on stage?", wiz_monitoring:"Monitoring", wiz_mon_wedges:"Wedges", wiz_mon_iem:"In-ears",
     wiz_backline:"Backline", wiz_back_own:"We bring our own", wiz_back_house:"From the house", wiz_build:"Build my rider", wiz_other_ph:"Other instrument (e.g. cello, sax, harp)…",
     wiz_t_wedges:"Wedge monitors as per the input list; mixes from FOH.", wiz_t_iem:"In-ear monitoring; we bring our own packs, mixed from FOH.",
@@ -1539,6 +1586,11 @@ Object.assign(I18N.es,{
 /* Aria-label / tooltip translations (2026-09-10): these were hardcoded English everywhere —
    repeating-row controls, the stage-plot toolbar, the AI button tooltips, and a couple of nav
    icons — so screen-reader users and hover tooltips stayed in English regardless of UI language. */
+Object.assign(I18N.en,{wiz_skip:"Fill in myself",wiz_example:"Or look at an example first",wiz_done:"Your rider is set up: {n} channels, a stage plot and a technical basis. Walk through the steps or tap Preview."});
+Object.assign(I18N.nl,{wiz_skip:"Zelf invullen",wiz_example:"Of bekijk eerst een voorbeeld",wiz_done:"Je rider staat klaar: {n} kanalen, een stageplot en een technische basis. Loop de stappen langs of tik op Voorbeeld."});
+Object.assign(I18N.de,{wiz_skip:"Selbst ausfüllen",wiz_example:"Oder zuerst ein Beispiel ansehen",wiz_done:"Dein Rider steht: {n} Kanäle, ein Bühnenplan und eine technische Basis. Geh die Schritte durch oder tippe auf Vorschau."});
+Object.assign(I18N.fr,{wiz_skip:"Remplir moi-même",wiz_example:"Ou regarder d'abord un exemple",wiz_done:"Ton rider est prêt : {n} canaux, un plan de scène et une base technique. Parcours les étapes ou touche Aperçu."});
+Object.assign(I18N.es,{wiz_skip:"Rellenar yo mismo",wiz_example:"O mira primero un ejemplo",wiz_done:"Tu rider está listo: {n} canales, un plano de escenario y una base técnica. Recorre los pasos o toca Vista previa."});
 Object.assign(I18N.en,{
   aria_move_up:"Move row {n} up", aria_move_down:"Move row {n} down", aria_insert_below:"Insert row below row {n}", aria_duplicate:"Duplicate row {n}", aria_delete:"Delete row {n}",
   aria_pt_left:"Move left", aria_pt_up:"Move up", aria_pt_down:"Move down", aria_pt_right:"Move right", aria_pt_smaller:"Smaller", aria_pt_bigger:"Bigger", aria_pt_rotate:"Rotate", aria_pt_duplicate:"Duplicate", aria_pt_editlabel:"Edit label", aria_pt_delete:"Delete",
@@ -1921,7 +1973,7 @@ function applyChrome(){
   $("btnOpen").textContent=L("btn_open");
   $("btnSave").textContent=L("btn_save");
   $("btnPdfHelp").textContent=L("btn_pdfhelp");
-  $("btnPdf").textContent=L("btn_pdf");
+  $("btnPdf").textContent=L("btn_pdf").replace("⬇","⬇\uFE0E");   /* text style: iOS draws a blue emoji otherwise */
   $("btnTranslateLbl").textContent=L("btn_translate");
   if($("btnAILbl"))$("btnAILbl").textContent=L("btn_polish");
   if($("btnTranslate"))$("btnTranslate").title=L("aria_translate_tip");
@@ -1948,7 +2000,6 @@ function applyChrome(){
   if($("plotViewGrp"))$("plotViewGrp").setAttribute("aria-label",L("aria_plot_view"));
   if($("plotLiveBtn")){$("plotLiveBtn").textContent="▶ "+L("plot3d_live");$("plotLiveBtn").setAttribute("aria-label",L("aria_plot3d_live"));}
   [["ppLabelT","pp_label"],["ppWT","pp_width"],["ppDT","pp_depth"],["ppRT","pp_rot"],["ppHT","pp_height"],["ppVT","pp_variant"],["ppPT","pp_pose"]].forEach(function(a){if($(a[0]))$(a[0]).textContent=L(a[1]);});
-  if($("ptMore"))$("ptMore").setAttribute("aria-label",L("aria_pt_more"));
   if($("plotAddLbl"))$("plotAddLbl").textContent=L("plot_add");
   if($("rotateTip"))$("rotateTip").textContent=L("plot_rotate");
   $("stageFront").textContent=L("plot_audience");
@@ -1969,6 +2020,9 @@ function setView(v){
 
 /* ===================== Mobile section stepper ===================== */
 let curStep=0, _stepRT;
+let wizSkip=false;   /* phone: chose to fill in the rider without Quick start */
+function skipWizard(){ wizSkip=true; track("wizard_skip"); curStep=0; applySteps(); window.scrollTo(0,0); }
+function backToWizard(){ wizSkip=false; renderWizard(); applySteps(); window.scrollTo(0,0); }
 function isStepMode(){ try{return window.matchMedia("(max-width:820px)").matches;}catch(e){return false;} }
 function applySteps(){
   const mount=$("formMount"); if(!mount) return;
@@ -1976,13 +2030,13 @@ function applySteps(){
   const nav=$("secNav"), bottom=$("stepNav");
   const shared=document.body.classList.contains("shared");
   if(!secs.length || shared){
-    document.body.classList.remove("stepmode","deskNav");
+    document.body.classList.remove("stepmode","deskNav","wizstart");
     secs.forEach(s=>s.classList.remove("step-active"));
     if(nav)nav.innerHTML=""; if(bottom)bottom.innerHTML="";
     return;
   }
   if(!isStepMode()){
-    document.body.classList.remove("stepmode");
+    document.body.classList.remove("stepmode","wizstart");
     document.body.classList.add("deskNav");
     secs.forEach(s=>s.classList.remove("step-active"));
     if(bottom)bottom.innerHTML="";
@@ -1991,6 +2045,8 @@ function applySteps(){
   }
   document.body.classList.remove("deskNav");
   document.body.classList.add("stepmode");
+  const blankNow=isBlankState(), wiz=blankNow&&!wizSkip;
+  document.body.classList.toggle("wizstart",wiz);
   const total=secs.length;
   if(curStep>total-1)curStep=total-1;
   if(curStep<0)curStep=0;
@@ -2011,8 +2067,13 @@ function applySteps(){
       +'<div class="stepchips">'+chips+'</div>';
   }
   secs.forEach(function(s,i){ const a=i===curStep; s.classList.toggle("step-active",a); if(a)s.open=true; });
-  if(bottom){
-    let html = curStep>0
+  if(bottom&&wiz){
+    bottom.innerHTML='<button class="btn ghost" onclick="skipWizard()">'+esc(L("wiz_skip"))+'</button>'
+      +'<button class="btn primary" onclick="wizardBuild()">'+esc(L("wiz_build"))+'</button>';
+  }else if(bottom){
+    let html = curStep===0&&blankNow
+      ? '<button class="btn ghost" onclick="backToWizard()">‹ '+esc(L("wiz_title"))+'</button>'
+      : curStep>0
       ? '<button class="btn ghost" onclick="goStep('+(curStep-1)+')">‹ '+esc(L("step_prev"))+'</button>'
       : '<span style="flex:1"></span>';
     html += curStep<total-1
@@ -2764,7 +2825,8 @@ function fitPreview(){
   var p=$("preview"); if(!p) return;
   if(!isStepMode()){ p.style.zoom=""; return; }
   var wrap=p.parentElement;
-  var avail=((wrap&&wrap.clientWidth)||window.innerWidth||360)-24;
+  var cs=wrap&&getComputedStyle(wrap), pad=cs?parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight):24;
+  var avail=((wrap&&wrap.clientWidth)||window.innerWidth||360)-pad;
   var s=avail/720; if(s>1)s=1; if(s<0.25)s=0.25;
   p.style.zoom=s;
 }
@@ -3027,10 +3089,10 @@ function addPlotItem(type,v){
   S.plot.items.push(it);
   track("plot_item_add",true); track("plot_add_"+it.type+(it.v?"_"+it.v:""),true);
   selPlot=it.id;
-  const m=$("plotModal");if(m)m.classList.remove("pal-open");
   renderPlotEditor();renderPreview();
 }
-function togglePalette(){const m=$("plotModal");if(m)m.classList.toggle("pal-open");}
+/* phone: the tray shows the elements when nothing is selected */
+function showPalette(){selPlot=null;highlightSel();const p=$("plotPalette");if(p)p.scrollTop=0;}
 function buildPalette(){
   const p=$("plotPalette");if(!p)return;
   p.innerHTML=`<div class="pal-cats">`+PLOT_CATS.map(c=>`<button type="button" class="${c===palCat?"on":""}" aria-pressed="${c===palCat}" onclick="setPalCat('${c}')">${L("cat_"+c)}</button>`).join("")+`</div>`+
@@ -3199,6 +3261,7 @@ function renderPlotList(){
 function updatePlotTools(){
   const t=$("plotTools");if(!t)return;
   t.hidden=!selPlot;
+  $("plotModal").classList.toggle("has-sel",!!selPlot);
   const lbl=$("ptEditing");
   if(lbl){const it=selItem();lbl.textContent=it?((PLOT_ICONS[it.type]||"")+" "+(it.label||L('pt_'+it.type))):"";}
   fillPlotProps();
@@ -3244,12 +3307,18 @@ function plotProp(k,v){
   }else{ it[k]=v; if(k==="w"||k==="h")rememberPlotSize(it); }
   renderPlotEditor();renderPreview();
 }
-function togglePlotProps(){const t=$("plotTools");if(!t)return;const on=t.classList.toggle("props-open");$("ptMore").setAttribute("aria-expanded",String(on));}
 function plotApplyZoom(){const c=$("stagecanvas");if(c)c.style.transform="scale("+plotZoom+")";}
 function updateZoomLabel(){const l=$("plotZoomLbl");if(!l)return;
   if(plotView==="3d"){l.textContent="⌂";l.setAttribute("aria-label",L("aria_plot_home"));}
   else{l.textContent=Math.round(plotZoom*100)+"%";l.removeAttribute("aria-label");}}
-function plotZoomBy(d){if(plotView==="3d"){if(stage3d)stage3d.zoomBy(d);return;}plotZoom=Math.max(0.5,Math.min(3,Math.round((plotZoom+d)*100)/100));plotApplyZoom();updateZoomLabel();}
+function plotZoomBy(d){if(plotView==="3d"){if(stage3d)stage3d.zoomBy(d);return;}const sc=$("stageScroll");plotZoomAt(Math.round((plotZoom+d)*100)/100,sc.clientWidth/2,sc.clientHeight/2);}
+/* zoom while the point (mx,my) of the stage window stays where it is */
+function plotZoomAt(z,mx,my){
+  const sc=$("stageScroll"),c=$("stagecanvas"),ox=c.offsetLeft-sc.offsetLeft,oy=c.offsetTop-sc.offsetTop,old=plotZoom;
+  const cX=(sc.scrollLeft+mx-ox)/old,cY=(sc.scrollTop+my-oy)/old;
+  plotZoom=Math.max(0.5,Math.min(3,z));plotApplyZoom();updateZoomLabel();
+  sc.scrollLeft=cX*plotZoom+ox-mx;sc.scrollTop=cY*plotZoom+oy-my;
+}
 function plotZoomReset(){if(plotView==="3d"){if(stage3d)stage3d.resetView();return;}plotZoom=1;plotApplyZoom();updateZoomLabel();}
 function initPlotGestures(){
   const sc=$("stageScroll");if(!sc||sc._g)return;sc._g=1;
@@ -3267,10 +3336,7 @@ function initPlotGestures(){
       const dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;
       const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
       const rect=sc.getBoundingClientRect();const mrx=mid.x-rect.left,mry=mid.y-rect.top;
-      const oldZoom=plotZoom;const z=Math.max(0.5,Math.min(3,startZoom*(dist/startDist)));
-      const cX=(sc.scrollLeft+mrx)/oldZoom,cY=(sc.scrollTop+mry)/oldZoom;
-      plotZoom=z;plotApplyZoom();updateZoomLabel();
-      sc.scrollLeft=cX*z-mrx;sc.scrollTop=cY*z-mry;
+      plotZoomAt(startZoom*(dist/startDist),mrx,mry);
     } else if(panStart){e.preventDefault();sc.scrollLeft=panStart.l-(e.clientX-panStart.x);sc.scrollTop=panStart.t-(e.clientY-panStart.y);}
   });
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)gesturing=false;if(pts.size===0)panStart=null;};
@@ -3490,7 +3556,7 @@ function renderWizard(){
   const lang=S.lang;
   const il=WIZ_INSTR.map(it=>{
     const lab=it[lang]||it.en;
-    const q=it.qty?`<input type="number" min="1" value="1" id="wzq-${it.k}" title="#">`:"";
+    const q=it.qty?`<input type="number" inputmode="numeric" min="1" value="1" id="wzq-${it.k}" title="#">`:"";
     return `<label class="wzrow"><input type="checkbox" id="wz-${it.k}"${it.def?" checked":""}><span>${lab}</span>${q}</label>`;
   }).join("");
   m.innerHTML=`
@@ -3503,6 +3569,7 @@ function renderWizard(){
     </div>
     <div class="wiz-body">
     <p class="wiz-desc">${L("wiz_desc")}</p>
+    <button type="button" class="wiz-ex" onclick="loadExample()">${L("wiz_example")}</button>
     <label class="fld">${L("wiz_name")}</label>
     <input type="text" id="wz-name" placeholder="${L("bandname_ph")}">
     <label class="fld">${L("wiz_members")}</label>
@@ -3519,7 +3586,7 @@ function renderWizard(){
       <label><input type="radio" name="wzback" value="own" checked>${L("wiz_back_own")}</label>
       <label><input type="radio" name="wzback" value="house">${L("wiz_back_house")}</label>
     </div>
-    <button class="btn primary" style="margin-top:16px;width:100%" onclick="wizardBuild()">${L("wiz_build")}</button>
+    <button class="btn primary wiz-build" style="margin-top:16px;width:100%" onclick="wizardBuild()">${L("wiz_build")}</button>
     </div>`;
 }
 function wizardBuild(){
@@ -3584,7 +3651,16 @@ function wizardBuild(){
   const pw=PLOT_TYPES.power;
   S.plot.items.push({id:uid(),type:"power",label:L('pt_power'),x:11,y:40,w:pw.w,h:pw.h,rot:0});
   S.plot.items.push({id:uid(),type:"power",label:L('pt_power'),x:89,y:40,w:pw.w,h:pw.h,rot:0});
+  curStep=0;
   applyChrome();renderForm();renderPreview();
+  /* the form is shorter now: go back to its start instead of ending up somewhere halfway */
+  if(isStepMode()){ showBuilt(); window.scrollTo(0,0); }
+}
+/* phone: say what Quick start just made */
+function showBuilt(){
+  const e=$("onboard"); if(!e)return;
+  e.innerHTML=`<span role="status">${esc(L("wiz_done").replace("{n}",S.inputs.length))}</span><button onclick="dismissOnboard()" aria-label="${esc(L("aria_dismiss"))}">×</button>`;
+  e.style.display="flex";
 }
 
 /* ===================== Quick-add presets ===================== */
@@ -3869,7 +3945,7 @@ function exportJSON(){
 function newDoc(){
   if(!confirm(L("confirm_new")))return;
   const lang=S.lang;
-  S=blank();S.lang=lang;selPlot=null;setRid(null);shareToken=null;
+  S=blank();S.lang=lang;selPlot=null;setRid(null);shareToken=null;wizSkip=false;curStep=0;
   try{localStorage.removeItem("roborider");}catch(e){}
   if($("aiInput"))$("aiInput").value="";if($("aiResult"))$("aiResult").textContent="";
   applyChrome();renderForm();renderPreview();
