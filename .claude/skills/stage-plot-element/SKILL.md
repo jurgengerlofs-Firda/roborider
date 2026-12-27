@@ -67,6 +67,9 @@ and the 2D box and label look right. Then commit with a message ending in the ne
 ## Common mistakes
 
 - Model the wrong way round: the player faces +z, so a piano's keyboard is at -z and the audience sees its back.
+  The same goes for everything a player operates or reads: keys, knobs, laptop and DJ screens, sheet music (use `turned()`).
+- Mirrored left and right: the player's left is +x. Bass keys, a hi-hat and a guitar neck are at +x; a floor tom is at -x.
+- Checking only from the audience: orbit behind the stage as well, most direction mistakes show up only from the player's side.
 - A new variant missing from `PLOT_PRESETS`: the model exists but nothing can add or select it.
 - Labels added in English only: other languages silently fall back, which looks unfinished.
 - Thin parts casting shadows: wrap small details in `noShadow(...)` to keep the shadow map clean and fast.
