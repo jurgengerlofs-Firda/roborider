@@ -7,6 +7,7 @@
      host, items(), getSel(), setSel(id), snap(v), align(raw,half,others,axis), commit(), editLabel(it),
      audienceText(), ariaLabel()
      readOnly   – no selecting / dragging (rider preview)
+     The returned object also has snapshot(w, h): a still image of the stage for the PDF and for sharing.
      pageScroll – let vertical touch drags and the mouse wheel scroll the page instead of the camera */
 import * as THREE from "./vendor/three.module.min.js";
 import { buildGear } from "./stage3d-gear.js?v=5";
@@ -433,10 +434,13 @@ export function create(api) {
   const ro = new ResizeObserver(resize); ro.observe(host);
   let io = null;
   try { io = new IntersectionObserver(es => { onscreen = es[es.length - 1].isIntersecting; if (onscreen) invalidate(); }); io.observe(host); } catch (e) {}
+  function lights(show) {
+    hemi.intensity = show ? 0.8 : 1.35; key.intensity = show ? 1.5 : 2.4; rim.intensity = show ? 0.45 : 0.7;
+    fixtures.forEach(o => (o.spot.visible = show));
+  }
   function setLive(on) {
     live = !!on; motion = live && !reduced();
-    hemi.intensity = live ? 0.8 : 1.35; key.intensity = live ? 1.5 : 2.4; rim.intensity = live ? 0.45 : 0.7;
-    fixtures.forEach(o => (o.spot.visible = live));
+    lights(live);
     if (!motion) { /* settle into the rest pose */ if (active) sync(); } else invalidate();
   }
   setLive(false);
@@ -534,6 +538,28 @@ export function create(api) {
   return {
     sync, setLive,
     isLive: () => live,
+    /* A still of the stage as a JPEG data URL, for the PDF and for sharing: show lights on, the band mid-song,
+       seen from the hall. Works whether or not this view is on screen, and leaves it as it was. */
+    snapshot(w = 1600, h = 1000) {
+      const was = { view: currentView(), ratio: renderer.getPixelRatio(), size: renderer.getSize(new THREE.Vector2()), aspect: camera.aspect, live };
+      try {
+        setAudience(); sync();
+        live = true; lights(true);
+        const t = 12.3; for (const f of anims) f(t);
+        renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        setView({ theta: -0.42, phi: 1.13, r: fitRadius() * 1.24, tx: 0, ty: 0.95, tz: 0.15 });
+        showFade = 1; showGroup.visible = crowd.visible = true; aimFixtures(t, true);
+        curtain.visible = true; curtain.material.transparent = false; curtain.material.opacity = 1;
+        applyView(); renderer.render(scene, camera);
+        return el.toDataURL("image/jpeg", 0.9);
+      } finally {
+        live = was.live; lights(live);
+        renderer.setPixelRatio(was.ratio); renderer.setSize(was.size.x, was.size.y, false);
+        camera.aspect = was.aspect; camera.updateProjectionMatrix();
+        setView(was.view); sync();
+      }
+    },
     /* 2D → 3D: start exactly on the top-down plot, then sweep down into the stage.
        opts.orbit: let the camera drift slowly around the front of the stage until someone touches it. */
     async enter(animate, opts) {
