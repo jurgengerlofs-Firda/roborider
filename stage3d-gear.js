@@ -13,6 +13,8 @@ export function buildGear(ctx) {
   mat("ivory", 0xefe8d8, 0.5); mat("silver", 0xb8b6b0, 0.3, 0.8); mat("cream2", 0xe8dcc0, 0.4);
   mat("red", 0x8c2f2a, 0.35); mat("teal", 0x2f5f66, 0.4);
 
+  const SKIN = [0xe0b08c, 0xc48a62, 0x8a5a3c, 0xf0c8a8]; SKIN.forEach((c, i) => mat("skin" + i, c, 0.6));
+
   /* ---- small helpers ---- */
   /* a rod with a different radius at each end (a → b) */
   function tube(g, m, a, b, ra, rb, seg = 8) {
@@ -64,7 +66,7 @@ export function buildGear(ctx) {
      Negative rotation.x swings an arm forward. pose: stand | high | low | perch (seated, bring your own seat). */
   function person(g, x, z, pose = "stand", seat = true) {
     const p = grp(g, x, 0, z), sd = seed();
-    const shirt = M["shirt" + (sd % SHIRTS.length)], hair = M["hair" + ((sd >>> 3) % HAIR.length)];
+    const shirt = M["shirt" + (sd % SHIRTS.length)], hair = M["hair" + ((sd >>> 3) % HAIR.length)], skin = M["skin" + ((sd >>> 5) % SKIN.length)];
     const hip = pose === "high" ? 0.8 : pose === "low" ? 0.5 : pose === "perch" ? 0.52 : 0.88;
     [-1, 1].forEach(s => {
       if (pose === "stand") {
@@ -80,17 +82,21 @@ export function buildGear(ctx) {
     });
     if (seat && pose === "low") chair(p); if (seat && pose === "high") barStool(p);
     const body = grp(p, 0, hip, 0);
-    add(body, cyl(0.2, 0.155, 0.56, 8), shirt, 0, 0.3, 0);
-    add(body, cyl(0.05, 0.055, 0.1, 6), M.cream, 0, 0.62, 0);
+    /* torso turned from a side profile (radius, height), flatter front to back than it is wide */
+    const torso = new THREE.LatheGeometry([[0, -0.03], [0.15, -0.03], [0.158, 0.08], [0.15, 0.2], [0.178, 0.36], [0.2, 0.46], [0.185, 0.53], [0.13, 0.575], [0.055, 0.6], [0, 0.6]].map(q => new THREE.Vector2(q[0], q[1])), 24);
+    add(body, torso, shirt).scale.set(1.12, 1, 0.74);
+    add(body, cyl(0.05, 0.055, 0.1, 6), skin, 0, 0.62, 0);
     const head = grp(body, 0, 0.66, 0);
-    add(head, sph(0.125), M.cream, 0, 0.11, 0);
-    const h = add(head, sph(0.132), hair, 0, 0.165, -0.04); h.scale.set(1, 0.7, 1);
+    add(head, sph(0.115), skin, 0, 0.11, 0).scale.set(0.86, 1.1, 0.95);
+    noShadow(add(head, sph(0.016), skin, 0, 0.095, 0.112));
+    [-1, 1].forEach(s => { noShadow(add(head, sph(0.01), M.gloss, s * 0.038, 0.12, 0.1)); noShadow(add(head, sph(0.02), skin, s * 0.1, 0.105, 0)); });
+    const h = add(head, new THREE.SphereGeometry(0.13, 20, 10, 0, TAU, 0, PI * 0.52), hair, 0, 0.155, -0.018, -0.32, 0, 0); h.scale.set(0.86, 0.82, 0.95);
     const arm = s => {
       const sh = grp(body, s * 0.245, 0.53, 0);
-      add(sh, cyl(0.052, 0.045, 0.3, 6), shirt, 0, -0.15, 0);
+      add(sh, cyl(0.052, 0.045, 0.3, 6), shirt, 0, -0.15, 0); add(sh, sph(0.0535), shirt);
       const elb = grp(sh, 0, -0.3, 0);
-      add(elb, cyl(0.042, 0.036, 0.27, 6), M.cream, 0, -0.135, 0);
-      add(elb, sph(0.05), M.cream, 0, -0.29, 0);
+      add(elb, cyl(0.042, 0.036, 0.27, 6), skin, 0, -0.135, 0); noShadow(add(elb, sph(0.044), skin));
+      add(elb, sph(0.05), skin, 0, -0.29, 0);
       sh.rotation.z = s * 0.1;
       return { sh, elb };
     };
