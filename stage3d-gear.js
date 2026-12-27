@@ -2,7 +2,9 @@
    Every builder gets (g, W, D, it): the item's group, its footprint in metres and the plot item itself.
    it.v    = variant of the type (e.g. guitar: electric | single | acoustic)
    it.pose = stand | high (bar stool) | low (chair), for band members
-   Models are built at real size and scaled to the footprint, facing the audience (+z). */
+   Models are built at real size and scaled to the footprint, facing the audience (+z).
+   The player stands upstage (-z) looking at the audience, so everything they operate (keys, knobs, screens,
+   sheet music) faces -z, and the player's left is +x. turned() helps: build it facing +z, then turn it round. */
 export function buildGear(ctx) {
   const { THREE, M, mat, add, grp, rod, box, cyl, sph, clamp, textTexture, anim, seed, beat, riserHeight, SHIRTS, HAIR } = ctx;
   const PI = Math.PI, TAU = PI * 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -28,6 +30,8 @@ export function buildGear(ctx) {
   }
   /* a group scaled so a model built at real size (nw × nd metres) fits the footprint */
   function fit(g, W, D, nw, nd, lo = 0.45, hi = 1.25) { const s = grp(g); s.scale.setScalar(clamp(Math.min(W / nw, D / nd), lo, hi)); return s; }
+  /* a group turned 180° around (0, z): what was built facing the audience now faces the player */
+  function turned(g, z = 0) { const t = grp(g, 0, 0, z * 2); t.rotation.y = PI; return t; }
   const noShadow = m => { m.castShadow = false; return m; };
   const setArm = (a, sx, sz, ex, ez = 0) => { a.sh.rotation.set(sx, 0, sz); a.elb.rotation.set(ex, 0, ez); };
   function splineShape(half) {
@@ -60,7 +64,7 @@ export function buildGear(ctx) {
      Negative rotation.x swings an arm forward. pose: stand | high | low | perch (seated, bring your own seat). */
   function person(g, x, z, pose = "stand", seat = true) {
     const p = grp(g, x, 0, z), sd = seed();
-    const shirt = M["shirt" + (sd % SHIRTS.length)], hair = M["hair" + ((sd >> 3) % HAIR.length)];
+    const shirt = M["shirt" + (sd % SHIRTS.length)], hair = M["hair" + ((sd >>> 3) % HAIR.length)];
     const hip = pose === "high" ? 0.8 : pose === "low" ? 0.5 : pose === "perch" ? 0.52 : 0.88;
     [-1, 1].forEach(s => {
       if (pose === "stand") {
@@ -232,9 +236,10 @@ export function buildGear(ctx) {
   }
 
   /* ---- keyboards ---- */
-  /* a strip of piano keys: white bed + black keys as one instanced mesh (real 2-3 grouping) */
+  /* a strip of piano keys: white bed + black keys as one instanced mesh (real 2-3 grouping).
+     Seen from the player at -z: bass on their left (+x), black keys at the far end (+z). */
   function keyStrip(parent, kw, x = 0, y = 0, z = 0, depth = 0.15) {
-    const k = grp(parent, x, y, z);
+    const k = grp(parent, x, y, z); k.rotation.y = PI;
     add(k, box(kw, 0.014, depth), M.white, 0, 0, 0);
     const n = Math.max(14, Math.round(kw / 0.0235)), kwid = kw / n, idx = [];
     for (let i = 0; i < n - 1; i++) if ([0, 1, 3, 4, 5].includes(i % 7)) idx.push(i);
@@ -242,26 +247,36 @@ export function buildGear(ctx) {
     idx.forEach((i, j) => { mx.makeTranslation(-kw / 2 + (i + 1) * kwid, 0.014, -depth * 0.2); im.setMatrixAt(j, mx); });
     k.add(im); return k;
   }
+  /* keys on the player's side (-z), controls behind them; tilt lifts the far edge towards the player */
   function slabKeyboard(parent, kw, y, z, tilt = 0, body = M.dark) {
-    const kb = grp(parent, 0, y, z); kb.rotation.x = tilt;
+    const kb = grp(parent, 0, y, z); kb.rotation.x = -tilt;
     add(kb, box(kw, 0.08, 0.34), body);
-    keyStrip(kb, kw * 0.95, 0, 0.042, 0.08);
-    add(kb, box(kw * 0.95, 0.006, 0.13), M.ebony, 0, 0.042, -0.08);
-    for (let i = 0; i < 6; i++) noShadow(add(kb, cyl(0.012, 0.012, 0.016, 8), M.chrome, -kw * 0.36 + i * 0.05, 0.05, -0.1));
-    noShadow(add(kb, box(0.12, 0.004, 0.05), M.screen, kw * 0.12, 0.043, -0.1));
-    noShadow(add(kb, box(0.012, 0.004, 0.012), M.ledred, kw * 0.4, 0.043, -0.1));
+    keyStrip(kb, kw * 0.95, 0, 0.042, -0.08);
+    add(kb, box(kw * 0.95, 0.006, 0.13), M.ebony, 0, 0.042, 0.08);
+    for (let i = 0; i < 6; i++) noShadow(add(kb, cyl(0.012, 0.012, 0.016, 8), M.chrome, kw * 0.36 - i * 0.05, 0.05, 0.1));
+    noShadow(add(kb, box(0.12, 0.004, 0.05), M.screen, -kw * 0.12, 0.043, 0.1, 0, PI, 0));
+    noShadow(add(kb, box(0.012, 0.004, 0.012), M.ledred, -kw * 0.4, 0.043, 0.1));
     return kb;
   }
   function xStand(g, hw, top, z) {
     [-0.12, 0.12].forEach(o => { rod(g, M.steel, [-hw, 0.02, z + o], [hw, top, z + o], 0.014); rod(g, M.steel, [hw, 0.02, z + o], [-hw, top, z + o], 0.014); });
     [-hw, hw].forEach(x => { rod(g, M.steel, [x, 0.02, z - 0.17], [x, 0.02, z + 0.17], 0.016); rod(g, M.steel, [x, top, z - 0.15], [x, top, z + 0.15], 0.014); });
   }
-  function keysHands(pr, sx = -0.7, ex = -0.95) {
+  /* put both hands on the keys at (y, z) in the space the player stands in, whatever the pose or seat */
+  function keysHands(pr, y, z) {
+    const UP = 0.3, FORE = 0.29, lean = pr.body.rotation.x;
+    /* the target seen from the shoulder: fwd = towards the keys, down = below the shoulder (body leans by `lean`) */
+    const dz = z - pr.root.position.z, dy = y + 0.05 - pr.hip;
+    const fwd = dz * Math.cos(lean) - dy * Math.sin(lean), down = 0.53 - (dy * Math.cos(lean) + dz * Math.sin(lean));
+    const r = clamp(Math.hypot(fwd, down), 0.05, UP + FORE - 0.01), a = Math.atan2(fwd, down);
+    const up = Math.acos(clamp((UP * UP + r * r - FORE * FORE) / (2 * UP * r), -1, 1));
+    const bend = PI - Math.acos(clamp((UP * UP + FORE * FORE - r * r) / (2 * UP * FORE), -1, 1));
+    const sx = up - a, ex = -bend;
     setArm(pr.R, sx, -0.12, ex); setArm(pr.L, sx, 0.12, ex);
     anim(t => {
       const b = beat(t);
-      pr.R.elb.rotation.x = ex + Math.pow(Math.max(0, Math.sin(b * TAU + pr.ph)), 3) * 0.14;
-      pr.L.elb.rotation.x = ex + Math.pow(Math.max(0, Math.sin(b * TAU + PI + pr.ph)), 3) * 0.14;
+      pr.R.elb.rotation.x = ex - Math.pow(Math.max(0, Math.sin(b * TAU + pr.ph)), 3) * 0.14;
+      pr.L.elb.rotation.x = ex - Math.pow(Math.max(0, Math.sin(b * TAU + PI + pr.ph)), 3) * 0.14;
       pr.R.sh.rotation.z = -0.12 + Math.sin(b * 0.5 + pr.ph * 5) * 0.12; pr.L.sh.rotation.z = 0.12 + Math.sin(b * 0.37 + 2) * 0.12;
     });
   }
@@ -270,14 +285,14 @@ export function buildGear(ctx) {
       const pose = poseOf(it, ["stand", "high", "low"]), kh = pose === "low" ? 0.72 : 0.92;
       const s = fit(g, W, D, 1.5, 0.95, 0.5), kw = clamp((W / s.scale.x) * 0.86, 0.9, 1.5);
       slabKeyboard(s, kw, kh, 0.16); xStand(s, clamp(kw * 0.3, 0.2, 0.5), kh - 0.045, 0.16);
-      const pr = person(s, 0, -0.3, pose); pr.body.rotation.x = 0.08; keysHands(pr);
+      const pr = person(s, 0, -0.3, pose); pr.body.rotation.x = 0.08; keysHands(pr, kh + 0.05, 0.06);
     },
     synth(g, W, D, it) {                                /* two-tier stand */
       const pose = poseOf(it, ["stand", "high"]), s = fit(g, W, D, 1.4, 1.0, 0.5);
       slabKeyboard(s, 1.25, 0.9, 0.14); slabKeyboard(s, 1.0, 1.16, 0.3, 0.22, M.teal);
       [-0.5, 0.5].forEach(x => { rod(s, M.steel, [x, 0.02, 0.2], [x, 0.86, 0.2], 0.018); rod(s, M.steel, [x, 0.86, 0.2], [x, 1.12, 0.38], 0.016); rod(s, M.steel, [x, 0.02, -0.05], [x, 0.02, 0.5], 0.018); rod(s, M.steel, [x, 0.86, 0.0], [x, 0.86, 0.3], 0.014); });
       rod(s, M.steel, [-0.5, 0.3, 0.2], [0.5, 0.3, 0.2], 0.014);
-      const pr = person(s, 0, -0.32, pose); pr.body.rotation.x = 0.08; keysHands(pr, -0.85, -0.85);
+      const pr = person(s, 0, -0.32, pose); pr.body.rotation.x = 0.08; keysHands(pr, 1.19, 0.2);
     },
     organ(g, W, D) {                                    /* tonewheel organ: two manuals, drawbars, pedals */
       const s = fit(g, W, D, 1.3, 1.25, 0.5);
@@ -290,7 +305,7 @@ export function buildGear(ctx) {
       for (let i = 0; i < 18; i++) noShadow(add(s, box(0.014, 0.012, 0.05), i % 3 === 1 ? M.ebony : i % 3 ? M.white : M.walnut, -0.4 + i * 0.047, 1.0, 0.03 + ((i * 7) % 4) * 0.012));
       for (let i = 0; i < 12; i++) add(s, box(0.035, 0.03, 0.42), i % 3 === 1 ? M.ebony : M.maple, -0.3 + i * 0.055, 0.03, 0.0);
       bench(s, 0, -0.5, 0.9);
-      const pr = person(s, 0, -0.5, "perch", false); pr.body.rotation.x = 0.06; keysHands(pr, -0.75, -0.9);
+      const pr = person(s, 0, -0.5, "perch", false); pr.body.rotation.x = 0.06; keysHands(pr, 0.915, -0.21);
     },
     upright(g, W, D) {
       const s = fit(g, W, D, 1.6, 1.3, 0.5);
@@ -302,7 +317,7 @@ export function buildGear(ctx) {
       add(s, box(0.6, 0.3, 0.012), M.sheet, 0, 0.99, 0.13, -0.15, 0, 0);
       [-0.08, 0, 0.08].forEach(x => noShadow(add(s, box(0.04, 0.015, 0.09), M.brass, x, 0.06, 0.1)));
       bench(s, 0, -0.42, 0.85);
-      const pr = person(s, 0, -0.42, "perch", false); pr.body.rotation.x = 0.05; keysHands(pr, -0.7, -1.0);
+      const pr = person(s, 0, -0.42, "perch", false); pr.body.rotation.x = 0.05; keysHands(pr, 0.765, -0.06);
     },
     grand(g, W, D) {
       const s = fit(g, W, D, 1.6, 2.7, 0.45), w = 1.5, z0 = -0.62, L = 1.85, y = 0.68, h = 0.3;
@@ -317,7 +332,7 @@ export function buildGear(ctx) {
       const inner = new THREE.ExtrudeGeometry(outline, { depth: 0.01, bevelEnabled: false, curveSegments: 6 }); inner.rotateX(-PI / 2); inner.scale(0.94, 1, 0.94); inner.translate(0, y + h - 0.02, 0.04);
       noShadow(add(s, inner, M.brass));
       /* lid, hinged on the long straight side and propped open */
-      const lid = grp(s, w / 2, y + h + 0.01, 0); lid.rotation.z = 0.62;
+      const lid = grp(s, w / 2, y + h + 0.01, 0); lid.rotation.z = -0.62;
       const lg = new THREE.ExtrudeGeometry(outline, { depth: 0.025, bevelEnabled: false, curveSegments: 6 }); lg.rotateX(-PI / 2); lg.translate(-w / 2, 0, 0);
       add(lid, lg, M.gloss);
       rod(s, M.gloss, [-w * 0.3, y + h, z0 + L * 0.45], [-w * 0.3 + 0.5, y + h + 0.5, z0 + L * 0.45], 0.012);
@@ -331,7 +346,7 @@ export function buildGear(ctx) {
       add(s, box(0.26, 0.05, 0.12), M.gloss, 0, 0.1, z0 + 0.08);
       [-0.07, 0, 0.07].forEach(x => noShadow(add(s, box(0.035, 0.012, 0.09), M.brass, x, 0.07, z0 - 0.0)));
       bench(s, 0, z0 - 0.52, 0.85);
-      const pr = person(s, 0, z0 - 0.52, "perch", false); pr.body.rotation.x = 0.05; keysHands(pr, -0.7, -1.0);
+      const pr = person(s, 0, z0 - 0.52, "perch", false); pr.body.rotation.x = 0.05; keysHands(pr, y + 0.085, z0 - 0.17);
     }
   };
 
@@ -382,11 +397,13 @@ export function buildGear(ctx) {
     });
     return pr;
   }
+  /* the kits below are laid out hi-hat first (-x); right-handed drummers have it on their left (+x) */
+  function kit(...a) { const s = fit(...a); s.scale.x *= -1; return s; }
   const keep = c => { c.userData.rx = c.rotation.x; return c; };
   const DRUMS = {
     standard(g, W, D, it, v) {
       const big = v === "big", jazz = v === "compact";
-      const s = fit(g, W, D, big ? 2.9 : jazz ? 1.7 : 2.0, big ? 1.9 : 1.5, 0.45, 1.3), m = big ? M.red : jazz ? M.walnut : M.clay, cym = [];
+      const s = kit(g, W, D, big ? 2.9 : jazz ? 1.7 : 2.0, big ? 1.9 : 1.5, 0.45, 1.3), m = big ? M.red : jazz ? M.walnut : M.clay, cym = [];
       if (big) {
         kick(s, -0.36, 0.25, 0.29, m); kick(s, 0.36, 0.25, 0.29, m);
         [-0.5, -0.17, 0.17, 0.5].forEach((x, i) => { drumShell(s, 0.12 + i * 0.012, 0.19, m, x, 0.8, 0.2, 0.4); rod(s, M.chrome, [x, 0.6, 0.22], [x, 0.71, 0.2], 0.01); });
@@ -407,7 +424,7 @@ export function buildGear(ctx) {
       }
     },
     standup(g, W, D) {                                   /* cocktail kit: played standing */
-      const s = fit(g, W, D, 1.5, 1.3, 0.45), cym = [];
+      const s = kit(g, W, D, 1.5, 1.3, 0.45), cym = [];
       drumShell(s, 0.2, 0.62, M.teal, 0, 0.6, 0.18);
       for (let i = 0; i < 3; i++) { const a = (i * TAU) / 3 + 0.4; rod(s, M.chrome, [Math.cos(a) * 0.2, 0.4, 0.18 + Math.sin(a) * 0.2], [Math.cos(a) * 0.27, 0, 0.18 + Math.sin(a) * 0.27], 0.009); }
       add(s, box(0.09, 0.02, 0.26), M.chrome, 0, 0.02, -0.1, 0.25, 0, 0);
@@ -417,7 +434,7 @@ export function buildGear(ctx) {
       drummer(s, 0, -0.42, "stand", cym);
     },
     electronic(g, W, D) {
-      const s = fit(g, W, D, 1.8, 1.4, 0.45);
+      const s = kit(g, W, D, 1.8, 1.4, 0.45);
       const pad = (x, y, z, r, rx = 0.35) => { const p = grp(s, x, y, z); p.rotation.x = rx; add(p, cyl(r, r, 0.05, 14), M.pad); noShadow(add(p, cyl(r * 0.86, r * 0.86, 0.052, 14), M.mid)); return p; };
       [-0.62, 0.62].forEach(x => { rod(s, M.steel, [x, 0, 0.2], [x, 1.05, 0.2], 0.02); rod(s, M.steel, [x, 0.02, -0.15], [x, 0.02, 0.5], 0.02); });
       rod(s, M.steel, [-0.62, 0.86, 0.2], [0.62, 0.86, 0.2], 0.02);
@@ -525,36 +542,37 @@ export function buildGear(ctx) {
     [-1, 1].forEach(sd => add(s, box(0.02, y, d), M.pad, sd * (w / 2 - 0.01), y / 2, z));
     noShadow(add(s, box(w * 0.5, 0.012, 0.004), M.clay, 0, y - 0.12, z + d / 2 + 0.002));
     const t = y + 0.02;
+    const q = turned(s, z);                              /* the gear on the table faces the DJ */
     const mixer = x => {
-      add(s, box(0.32, 0.1, 0.4), M.dark, x, t + 0.05, z);
-      for (let i = 0; i < 12; i++) noShadow(add(s, cyl(0.011, 0.014, 0.02, 8), i % 4 === 0 ? M.clay : M.chrome, x - 0.11 + (i % 4) * 0.073, t + 0.11, z - 0.14 + Math.floor(i / 4) * 0.07));
-      for (let i = 0; i < 4; i++) noShadow(add(s, box(0.012, 0.012, 0.08), M.silver, x - 0.11 + i * 0.073, t + 0.105, z + 0.11));
-      [-0.02, 0.02].forEach(o => { noShadow(add(s, box(0.008, 0.004, 0.09), M.led, x + o, t + 0.102, z - 0.02)); noShadow(add(s, box(0.008, 0.005, 0.02), M.ledred, x + o, t + 0.103, z - 0.075)); });
+      add(q, box(0.32, 0.1, 0.4), M.dark, x, t + 0.05, z);
+      for (let i = 0; i < 12; i++) noShadow(add(q, cyl(0.011, 0.014, 0.02, 8), i % 4 === 0 ? M.clay : M.chrome, x - 0.11 + (i % 4) * 0.073, t + 0.11, z - 0.14 + Math.floor(i / 4) * 0.07));
+      for (let i = 0; i < 4; i++) noShadow(add(q, box(0.012, 0.012, 0.08), M.silver, x - 0.11 + i * 0.073, t + 0.105, z + 0.11));
+      [-0.02, 0.02].forEach(o => { noShadow(add(q, box(0.008, 0.004, 0.09), M.led, x + o, t + 0.102, z - 0.02)); noShadow(add(q, box(0.008, 0.005, 0.02), M.ledred, x + o, t + 0.103, z - 0.075)); });
     };
     if (v === "turntables") {
       [-0.6, 0.6].forEach(x => {
-        add(s, box(0.45, 0.1, 0.36), M.silver, x, t + 0.05, z);
-        const p = grp(s, x - 0.04, t + 0.11, z); add(p, cyl(0.155, 0.155, 0.02, 20), M.chrome); add(p, cyl(0.148, 0.148, 0.008, 20), M.vinyl, 0, 0.014, 0);
+        add(q, box(0.45, 0.1, 0.36), M.silver, x, t + 0.05, z);
+        const p = grp(q, x - 0.04, t + 0.11, z); add(p, cyl(0.155, 0.155, 0.02, 20), M.chrome); add(p, cyl(0.148, 0.148, 0.008, 20), M.vinyl, 0, 0.014, 0);
         add(p, cyl(0.05, 0.05, 0.002, 12), M.clay, 0, 0.019, 0); noShadow(add(p, box(0.012, 0.002, 0.06), M.white, 0.02, 0.0205, 0)); spin.push(p);
-        rod(s, M.chrome, [x + 0.18, t + 0.14, z - 0.13], [x + 0.07, t + 0.125, z + 0.06], 0.006); add(s, cyl(0.02, 0.02, 0.05, 8), M.chrome, x + 0.18, t + 0.125, z - 0.13);
+        rod(q, M.chrome, [x + 0.18, t + 0.14, z - 0.13], [x + 0.07, t + 0.125, z + 0.06], 0.006); add(q, cyl(0.02, 0.02, 0.05, 8), M.chrome, x + 0.18, t + 0.125, z - 0.13);
       });
       mixer(0);
     } else if (v === "controller") {
-      add(s, box(0.8, 0.05, 0.4), M.dark, 0, t + 0.025, z + 0.08);
-      [-0.24, 0.24].forEach(x => { const p = grp(s, x, t + 0.055, z + 0.1); add(p, cyl(0.1, 0.1, 0.014, 18), M.chrome); noShadow(add(p, box(0.012, 0.002, 0.07), M.clay, 0, 0.008, 0.03)); spin.push(p); });
-      for (let i = 0; i < 8; i++) noShadow(add(s, cyl(0.01, 0.012, 0.016, 8), M.chrome, -0.06 + (i % 4) * 0.04, t + 0.057, z - 0.04 + (i >> 2) * 0.05));
-      for (let i = 0; i < 16; i++) noShadow(add(s, box(0.03, 0.006, 0.03), i % 5 ? M.mid : M.clay, (i < 8 ? -0.36 : 0.12) + (i % 4) * 0.04 + ((i % 8) >> 2 ? 0 : 0), t + 0.053, z + 0.2 + ((i % 8) >> 2) * 0.04));
-      /* laptop on a raised stand behind the controller */
-      rod(s, M.steel, [-0.15, t, z - 0.2], [-0.15, t + 0.2, z - 0.24], 0.01); rod(s, M.steel, [0.15, t, z - 0.2], [0.15, t + 0.2, z - 0.24], 0.01);
-      add(s, box(0.34, 0.014, 0.23), M.metal, 0, t + 0.21, z - 0.2, 0.2, 0, 0);
-      const lid = grp(s, 0, t + 0.235, z - 0.31); lid.rotation.x = -0.15;
+      add(q, box(0.8, 0.05, 0.4), M.dark, 0, t + 0.025, z + 0.08);
+      [-0.24, 0.24].forEach(x => { const p = grp(q, x, t + 0.055, z + 0.1); add(p, cyl(0.1, 0.1, 0.014, 18), M.chrome); noShadow(add(p, box(0.012, 0.002, 0.07), M.clay, 0, 0.008, 0.03)); spin.push(p); });
+      for (let i = 0; i < 8; i++) noShadow(add(q, cyl(0.01, 0.012, 0.016, 8), M.chrome, -0.06 + (i % 4) * 0.04, t + 0.057, z - 0.04 + (i >> 2) * 0.05));
+      for (let i = 0; i < 16; i++) noShadow(add(q, box(0.03, 0.006, 0.03), i % 5 ? M.mid : M.clay, (i < 8 ? -0.36 : 0.12) + (i % 4) * 0.04 + ((i % 8) >> 2 ? 0 : 0), t + 0.053, z + 0.2 + ((i % 8) >> 2) * 0.04));
+      /* laptop on a raised stand behind the controller, screen to the DJ */
+      rod(q, M.steel, [-0.15, t, z - 0.2], [-0.15, t + 0.2, z - 0.24], 0.01); rod(q, M.steel, [0.15, t, z - 0.2], [0.15, t + 0.2, z - 0.24], 0.01);
+      add(q, box(0.34, 0.014, 0.23), M.metal, 0, t + 0.21, z - 0.2, 0.2, 0, 0);
+      const lid = grp(q, 0, t + 0.235, z - 0.31); lid.rotation.x = -0.15;
       add(lid, box(0.34, 0.225, 0.008), M.metal, 0, 0.1125, 0); noShadow(add(lid, box(0.315, 0.195, 0.002), M.screen, 0, 0.115, 0.0055));
     } else {
       [-0.58, 0.58].forEach(x => {
-        add(s, box(0.34, 0.1, 0.42), M.dark, x, t + 0.05, z);
-        const p = grp(s, x, t + 0.108, z + 0.07); add(p, cyl(0.11, 0.11, 0.016, 20), M.chrome); add(p, cyl(0.07, 0.07, 0.004, 16), M.pad, 0, 0.01, 0); noShadow(add(p, box(0.012, 0.002, 0.05), M.clay, 0, 0.013, 0.035)); spin.push(p);
-        noShadow(add(s, box(0.2, 0.004, 0.11), M.screen, x, t + 0.103, z - 0.13));
-        noShadow(add(s, cyl(0.02, 0.02, 0.012, 10), M.led, x - 0.12, t + 0.106, z + 0.16)); noShadow(add(s, cyl(0.02, 0.02, 0.012, 10), M.clay, x - 0.07, t + 0.106, z + 0.16));
+        add(q, box(0.34, 0.1, 0.42), M.dark, x, t + 0.05, z);
+        const p = grp(q, x, t + 0.108, z + 0.07); add(p, cyl(0.11, 0.11, 0.016, 20), M.chrome); add(p, cyl(0.07, 0.07, 0.004, 16), M.pad, 0, 0.01, 0); noShadow(add(p, box(0.012, 0.002, 0.05), M.clay, 0, 0.013, 0.035)); spin.push(p);
+        noShadow(add(q, box(0.2, 0.004, 0.11), M.screen, x, t + 0.103, z - 0.13));
+        noShadow(add(q, cyl(0.02, 0.02, 0.012, 10), M.led, x - 0.12, t + 0.106, z + 0.16)); noShadow(add(q, cyl(0.02, 0.02, 0.012, 10), M.clay, x - 0.07, t + 0.106, z + 0.16));
       });
       mixer(0);
     }
@@ -577,7 +595,7 @@ export function buildGear(ctx) {
   const PERC = {
     congas(g, W, D, it) {
       const pose = poseOf(it, ["stand", "high"]), s = fit(g, W, D, 0.75, 0.9), zc = 0.22, ty = pose === "high" ? 0.86 : 0.925;
-      [[-0.19, 0.16, 0.11, M.clay], [0.2, 0.18, 0.12, M.wood]].forEach(c => {
+      [[0.19, 0.16, 0.11, M.clay], [-0.2, 0.18, 0.12, M.wood]].forEach(c => {
         add(s, cyl(c[1], c[2], 0.72, 12), c[3], c[0], ty - 0.365, zc);
         add(s, cyl(c[1] * 0.97, c[1] * 0.97, 0.014, 12), M.white, c[0], ty, zc);
         add(s, cyl(c[1] * 1.05, c[1] * 1.05, 0.02, 12), M.chrome, c[0], ty - 0.025, zc);
@@ -687,7 +705,7 @@ export function buildGear(ctx) {
     sidefill(g, W, D) {
       const w = clamp(W * 0.8, 0.3, 0.9), d = clamp(D * 0.75, 0.25, 0.7);
       tripod(g, 0, 0, 0.5, 0.45); add(g, cyl(0.02, 0.02, 0.95, 6), M.steel, 0, 0.72, 0);
-      const sp = grp(g, 0, 1.55, 0); sp.rotation.x = 0.12;
+      const sp = grp(turned(g), 0, 1.55, 0); sp.rotation.x = 0.12;   /* aims at the band, like the wedges */
       add(sp, box(w, 0.72, d), M.dark);
       add(sp, box(w * 0.88, 0.62, 0.012), M.cloth, 0, 0, d / 2 + 0.006);
       noShadow(add(sp, cyl(w * 0.3, w * 0.3, 0.014, 16), M.mid, 0, -0.12, d / 2 + 0.014, PI / 2, 0, 0));
@@ -741,7 +759,7 @@ export function buildGear(ctx) {
     },
     mstand(g) {
       tripod(g, 0, 0, 0.3, 0.26); add(g, cyl(0.012, 0.012, 0.85, 6), M.steel, 0, 0.7, 0);
-      const d = grp(g, 0, 1.22, -0.03); d.rotation.x = 0.42;
+      const d = grp(turned(g), 0, 1.22, -0.03); d.rotation.x = 0.42;
       add(d, box(0.5, 0.34, 0.012), M.ebony);
       add(d, box(0.5, 0.02, 0.05), M.ebony, 0, -0.165, 0.025);
       noShadow(add(d, box(0.42, 0.29, 0.003), M.sheet, 0, 0.005, 0.009));
@@ -754,17 +772,17 @@ export function buildGear(ctx) {
         rod(g, M.steel, [s * hw, 0.02, d / 2 - 0.04], [s * hw, 0.81, -d / 2 + 0.04], 0.012);
       });
       rod(g, M.steel, [-hw, 0.02, -d / 2 + 0.04], [hw, 0.02, -d / 2 + 0.04], 0.012); rod(g, M.steel, [-hw, 0.02, d / 2 - 0.04], [hw, 0.02, d / 2 - 0.04], 0.012);
-      const lx = w > 0.85 ? -w * 0.18 : 0;
-      add(g, box(0.34, 0.014, 0.23), M.metal, lx, 0.852, 0.03);
-      noShadow(add(g, box(0.3, 0.003, 0.11), M.ebony, lx, 0.86, 0.0));
-      noShadow(add(g, box(0.1, 0.003, 0.06), M.steel, lx, 0.86, 0.1));
-      const lid = grp(g, lx, 0.859, -0.085); lid.rotation.x = -0.32;
+      const lx = w > 0.85 ? -w * 0.18 : 0, q = turned(g);  /* the screen faces whoever runs it, upstage */
+      add(q, box(0.34, 0.014, 0.23), M.metal, lx, 0.852, 0.03);
+      noShadow(add(q, box(0.3, 0.003, 0.11), M.ebony, lx, 0.86, 0.0));
+      noShadow(add(q, box(0.1, 0.003, 0.06), M.steel, lx, 0.86, 0.1));
+      const lid = grp(q, lx, 0.859, -0.085); lid.rotation.x = -0.32;
       add(lid, box(0.34, 0.225, 0.008), M.metal, 0, 0.1125, 0);
       noShadow(add(lid, box(0.315, 0.195, 0.002), M.screen, 0, 0.115, 0.0055));
       if (w > 0.85) {                                    /* audio interface next to it */
-        add(g, box(0.26, 0.05, 0.17), M.clay, w * 0.24, 0.87, 0.02);
-        for (let i = 0; i < 4; i++) noShadow(add(g, cyl(0.012, 0.012, 0.012, 8), M.chrome, w * 0.24 - 0.09 + i * 0.06, 0.9, 0.05));
-        noShadow(add(g, box(0.01, 0.004, 0.01), M.led, w * 0.24 + 0.1, 0.897, -0.04));
+        add(q, box(0.26, 0.05, 0.17), M.clay, w * 0.24, 0.87, 0.02);
+        for (let i = 0; i < 4; i++) noShadow(add(q, cyl(0.012, 0.012, 0.012, 8), M.chrome, w * 0.24 - 0.09 + i * 0.06, 0.9, 0.05));
+        noShadow(add(q, box(0.01, 0.004, 0.01), M.led, w * 0.24 + 0.1, 0.897, -0.04));
       }
     },
     text(g, W, D, it) {

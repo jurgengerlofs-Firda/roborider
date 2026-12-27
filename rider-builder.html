@@ -3324,7 +3324,7 @@ function mountPreview3d(){
     return;
   }
   if(prev3dLoading)return; prev3dLoading=true;
-  import("./stage3d.js?v=3").then(function(mod){
+  import("./stage3d.js?v=4").then(function(mod){
     prev3d=mod.create({ host:prev3dHost, items:()=>S.plot.items, readOnly:true, pageScroll:true,
       audienceText:()=>L("plot_audience"), ariaLabel:()=>L("aria_plot3d").replace("{n}",S.plot.items.length) });
     prev3dLoading=false; track("preview3d_shown_"+(sharedMode?"shared":demoMode?"demo":planTag())); mountPreview3d();
@@ -3337,7 +3337,7 @@ async function setPlotView(v,instant){
     track("plot3d_open_"+planTag());
     const msg=$("stage3dMsg");
     try{
-      if(!stage3d){ msg.textContent=L("plot3d_loading"); const mod=await import("./stage3d.js?v=3"); stage3d=mod.create(plot3dApi()); }
+      if(!stage3d){ msg.textContent=L("plot3d_loading"); const mod=await import("./stage3d.js?v=4"); stage3d=mod.create(plot3dApi()); }
       msg.textContent="";
       stage3dBusy=false;
       $("plotLiveBtn").setAttribute("aria-pressed",String(plotLive));

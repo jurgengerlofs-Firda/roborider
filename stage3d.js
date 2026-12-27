@@ -9,7 +9,7 @@
      readOnly   – no selecting / dragging (rider preview)
      pageScroll – let vertical touch drags and the mouse wheel scroll the page instead of the camera */
 import * as THREE from "./vendor/three.module.min.js";
-import { buildGear } from "./stage3d-gear.js?v=3";
+import { buildGear } from "./stage3d-gear.js?v=4";
 
 const SW = 10, SD = 6.25;            /* stage width / depth in metres (16:10, like the 2D canvas) */
 const FOV = 32, BPM = 96, TAU = Math.PI * 2;
