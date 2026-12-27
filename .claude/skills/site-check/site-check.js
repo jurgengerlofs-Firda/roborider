@@ -216,6 +216,20 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
     ok('polish', 'phone: install tip shows after scrolling', await page.evaluate(() => !document.getElementById('rrInstallPill').hidden));
     await ctx.close();
   }
+  {
+    /* promises: the Pro window and the homepage only name what the builder can do. AI polish/translate and
+       "paste your old rider" may come back once AI is switched on and there is a paste field (#aiInput) */
+    const { ctx, page } = await open(laptop, false, 'polish');
+    await page.goto(BASE + '/rider-builder.html'); await page.waitForTimeout(1200);
+    const can = await page.evaluate(() => ({ ai: aiConfigured(), paste: !!document.getElementById('aiInput') }));
+    const pro = await page.evaluate(() => ['en', 'nl', 'de', 'fr', 'es'].map(l => { setLang(l); openProModal(); return l + ': ' + document.getElementById('proModal').textContent; }));
+    await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
+    const home = await page.evaluate(() => ['en', 'nl', 'de', 'fr', 'es'].map(l => { setLang(l); return l + ': ' + document.body.innerText; }));
+    const AI = /\b(AI|KI|IA)\b/, PASTE = /paste your|plak je|füge? (deinen|dein)|rider einfügen|colle ton|pega tu/i;
+    for (const t of pro) ok('polish', 'Pro window promises no AI that is switched off: ' + t.slice(0, 2), can.ai || !AI.test(t));
+    for (const t of home) ok('polish', 'homepage promises no missing paste or AI: ' + t.slice(0, 2), (can.ai || !AI.test(t)) && (can.paste || !PASTE.test(t)));
+    await ctx.close();
+  }
   for (const [name, fmtOpt] of [['laptop', laptop], ['phone', iphone]]) {
     /* homepage: 3D is in the Pro card, in every language, without spilling out of the price cards */
     const { ctx, page } = await open(fmtOpt, false, 'polish');
