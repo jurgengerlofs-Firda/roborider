@@ -37,7 +37,8 @@ It writes screenshots to `<out-dir>` and prints one line per check (`OK` / `FAIL
   `SITE_CHECK_MOTION=full`: the homepage lines should then say `FAIL`.
 - **Polish:** every page links the shared stylesheet `roborider.css` and no longer defines the shared
   colours itself; the homepage works offline; on an iPhone the headline, the button and the sample link fit on
-  the first screen in all five languages and the install tip (second visit) waits for the first scroll; 3D is
+  the first screen in all five languages and the install tip (second visit) waits for the first scroll; the Pro window and the
+  homepage promise no AI or "paste your old rider" while the builder cannot do it; 3D is
   listed in the Pro card and nothing spills out of the price cards; the homepage shows a real rider page and body text of at
   least 15px; the FAQ, the install tip and the builder windows use the shared timing and still work in a
   browser without it; a window closed right away is really gone; an empty rider shows an invitation that
