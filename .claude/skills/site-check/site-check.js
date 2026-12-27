@@ -110,20 +110,20 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
         await page.waitForTimeout(400);
         ok(tag, 'tapping an element selects it', !!(await page.evaluate(() => selPlot)));
         await page.screenshot({ path: `${OUT}/${tag}-7-editor-selected.png` });
-        const lay = await page.evaluate(() => { const t = document.getElementById('plotTools').getBoundingClientRect(), s = document.getElementById('stage3d').getBoundingClientRect(); return { on: t.height > 0 && t.bottom <= innerHeight + 1, over: t.top < s.bottom - 1 && t.bottom > s.top + 1, stage: Math.round(s.height) }; });
+        const lay = await page.evaluate(() => { const t = document.getElementById('plotTools').getBoundingClientRect(), s = document.getElementById('stage3d').getBoundingClientRect(); return { on: t.height > 0 && t.bottom <= innerHeight + 1, over: t.top < s.bottom - 1 && t.bottom > s.top + 1 && t.left < s.right - 1 && t.right > s.left + 1, stage: Math.round(s.height) }; });
         ok(tag, 'tools are on screen and not on top of the stage', lay.on && !lay.over, 'stage is ' + lay.stage + 'px high');
         const at2 = (await findItem(page)) || at;
         if (isTouch) await touch(line(at2, { x: at2.x + 50, y: at2.y + 18 }));
         else { await page.mouse.move(at2.x, at2.y); await page.mouse.down(); await page.mouse.move(at2.x + 60, at2.y + 20, { steps: 6 }); await page.mouse.up(); }
         ok(tag, 'dragging an element moves it', before !== (await page.evaluate(() => JSON.stringify(S.plot.items.map(i => [i.x, i.y])))));
-        await page.evaluate(() => { const t = document.getElementById('plotTools'); if (getComputedStyle(document.getElementById('ptMore')).display !== 'none' && !t.classList.contains('props-open')) togglePlotProps(); });
+        await page.evaluate(() => { const p = document.getElementById('ptProps'); if (p) p.scrollIntoView({ block: 'nearest' }); });
         await page.waitForTimeout(400);
         await page.screenshot({ path: `${OUT}/${tag}-8-editor-panel.png` });
-        await page.evaluate(() => { if (getComputedStyle(document.getElementById('plotAddBtn')).display !== 'none') togglePalette(); });
+        await page.evaluate(() => { if (getComputedStyle(document.getElementById('plotAddBtn')).display !== 'none') showPalette(); });
         await page.waitForTimeout(400);
         await page.screenshot({ path: `${OUT}/${tag}-9-editor-palette.png` });
         if (isTouch) {
-          await page.evaluate(() => { const m = document.getElementById('plotModal'); m.classList.remove('pal-open'); document.getElementById('plotTools').classList.remove('props-open'); selPlot = null; highlightSel(); if (plotLive) togglePlotLive(); });
+          await page.evaluate(() => { selPlot = null; highlightSel(); if (plotLive) togglePlotLive(); });
           await page.waitForTimeout(600);
           const b = await page.locator('#stage3d canvas').boundingBox(), e0 = { x: b.x + 12, y: b.y + 12 }, c = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
           const h0 = await hash(page, '#stage3d canvas');
@@ -352,6 +352,33 @@ const ok = (fmt, what, pass, note) => results.push({ fmt, what, pass: !!pass, no
       if (OWN.test(pg)) ok('polish', 'guide keeps its own drawing, no second picture: ' + pg, r.n === 0);
       else ok('polish', 'guide has one picture: ' + pg, r.n === 1 && r.good, r.n + ' pictures');
       ok('polish', 'guide does not scroll sideways on a phone: ' + pg, r.wide <= 1, r.wide + 'px too wide');
+    }
+    await ctx.close();
+  }
+  {
+    /* builder on a phone: one clear first step, the whole page in the preview, and a stage plot that uses the screen */
+    const { ctx, page } = await open(iphone, false, 'polish');
+    await page.goto(BASE + '/rider-builder.html'); await page.waitForTimeout(1000);
+    const vis = sel => page.evaluate(sel => { const e = document.querySelector(sel), b = e && e.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= 0 && b.bottom <= innerHeight + 1; }, sel);
+    for (const l of ['en', 'nl', 'de', 'fr', 'es']) {
+      await page.evaluate(l => setLang(l), l);
+      const n = await page.evaluate(() => [...document.querySelectorAll('.btn.primary')].filter(b => /wizardBuild|goStep/.test(b.getAttribute('onclick')) && b.offsetParent).length);
+      ok('polish', 'phone: building the rider is the only next step on the first screen: ' + l, n === 1 && await vis('#stepNav .btn.primary[onclick="wizardBuild()"]'), n + ' buttons');
+    }
+    await page.evaluate(() => { setLang('en'); skipWizard(); });
+    ok('polish', 'phone: filling in yourself opens step 1, with a way back', await vis('#secNav') && await vis('#stepNav .btn[onclick="backToWizard()"]'));
+    await page.evaluate(() => { backToWizard(); window.scrollTo(0, 99999); wizardBuild(); }); await page.waitForTimeout(300);
+    ok('polish', 'phone: after building you are at the top of step 1', (await page.evaluate(() => scrollY)) === 0 && await vis('#onboard') && await vis('#secNav'));
+    await page.evaluate(() => { prevPlotMode = '2d'; setView('preview'); }); await page.waitForTimeout(400);
+    const pv = await page.evaluate(() => { const b = document.querySelector('#preview .page').getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(innerWidth - b.right) }; });
+    ok('polish', 'phone: the preview page fits between the edges', pv.l >= 0 && pv.r >= 0 && Math.abs(pv.l - pv.r) <= 2, JSON.stringify(pv));
+    await page.evaluate(() => openPlotModal());
+    for (const [name, vp, min] of [['upright', { width: 390, height: 664 }, 0.95], ['small', { width: 320, height: 568 }, 0.95], ['sideways', { width: 750, height: 340 }, 0.55], ['sideways, wide phone', { width: 932, height: 370 }, 0.5]]) {
+      await page.setViewportSize(vp); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => { selPlot = null; highlightSel(); const q = i => document.getElementById(i).getBoundingClientRect(), c = q('stagecanvas'), p = q('plotPalette'), d = q('plotDone'); highlightSel(); selPlot = S.plot.items[0].id; highlightSel(); const t = q('plotTools'), a = q('plotAddBtn');
+        const clear = b => b.height > 40 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1 && (b.top >= c.bottom || b.left >= c.right);
+        return { w: c.width / innerWidth, whole: c.top >= 0 && c.left >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, tray: clear(p) && clear(t), btns: d.right <= innerWidth && a.width > 0 && a.right <= innerWidth }; });
+      ok('polish', 'phone: whole stage in view next to the tray: ' + name, r.w >= min && r.whole && r.tray && r.btns, JSON.stringify(r));
     }
     await ctx.close();
   }

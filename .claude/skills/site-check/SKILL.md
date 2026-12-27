@@ -41,7 +41,8 @@ It writes screenshots to `<out-dir>` and prints one line per check (`OK` / `FAIL
   listed in the Pro card and nothing spills out of the price cards; the homepage shows a real rider page and body text of at
   least 15px; the FAQ, the install tip and the builder windows use the shared timing and still work in a
   browser without it; a window closed right away is really gone; an empty rider shows an invitation that
-  is not printed; Pro activation shows a tick once; a new row is marked; every guide has one picture or
+  is not printed; Pro activation shows a tick once; a new row is marked; on a phone the builder has one clear first step, the preview page fits the screen and the
+  whole stage plot stays in view next to the tray, upright and sideways; every guide has one picture or
   its own drawing.
 - **Health:** page errors, sideways scrolling, every page in `sitemap.xml` loads, internal links resolve,
   and the service worker version that is deployed.
