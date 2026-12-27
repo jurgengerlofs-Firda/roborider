@@ -72,5 +72,6 @@ and the 2D box and label look right. Then commit with a message ending in the ne
 - Checking only from the audience: orbit behind the stage as well, most direction mistakes show up only from the player's side.
 - A new variant missing from `PLOT_PRESETS`: the model exists but nothing can add or select it.
 - Labels added in English only: other languages silently fall back, which looks unfinished.
+- Too many triangles: `cyl` and `sph` pick their own number of sides from the radius. Do not raise it by hand; phones have to draw this too.
 - Thin parts casting shadows: wrap small details in `noShadow(...)` to keep the shadow map clean and fast.
 - 3D is a Pro feature. Do not add anything the free 2D plot depends on to the 3D files.

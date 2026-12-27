@@ -7,14 +7,15 @@
      host, items(), getSel(), setSel(id), snap(v), align(raw,half,others,axis), commit(), editLabel(it),
      audienceText(), ariaLabel()
      readOnly   – no selecting / dragging (rider preview)
+     The returned object also has snapshot(w, h): a still image of the stage for the PDF and for sharing.
      pageScroll – let vertical touch drags and the mouse wheel scroll the page instead of the camera */
 import * as THREE from "./vendor/three.module.min.js";
-import { buildGear } from "./stage3d-gear.js?v=4";
+import { buildGear } from "./stage3d-gear.js?v=5";
 
 const SW = 10, SD = 6.25;            /* stage width / depth in metres (16:10, like the 2D canvas) */
 const FOV = 32, BPM = 96, TAU = Math.PI * 2;
 const COL = {
-  stage: 0x3b332d, floor: 0x0f0e0c, dark: 0x25221f, mid: 0x3f3934, cloth: 0x5c544b,
+  floor: 0x0b0a09, curtain: 0x4a2a25, dark: 0x25221f, mid: 0x3f3934, cloth: 0x5c544b,
   metal: 0x9a968f, clay: 0x9a7257, cream: 0xe9e2d3, brass: 0xc9a45c, white: 0xf4f1e9, yellow: 0xe3b53c,
   wood: 0x7a5a44, sel: 0xf0b48c
 };
@@ -37,23 +38,23 @@ export function create(api) {
   host.appendChild(el);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x14120f);
-  scene.fog = new THREE.Fog(0x14120f, 34, 90);
+  scene.background = new THREE.Color(0x0b0a08);
+  scene.fog = new THREE.Fog(0x0b0a08, 34, 90);
   const camera = new THREE.PerspectiveCamera(FOV, 16 / 10, 0.1, 120);
 
   /* ---------- materials + textures (shared, never disposed per rebuild) ---------- */
   const M = {};
   const mat = (name, color, rough = 0.85, metal = 0) =>
-    (M[name] = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, flatShading: true }));
+    (M[name] = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal }));
   mat("dark", COL.dark); mat("mid", COL.mid); mat("cloth", COL.cloth, 1); mat("metal", COL.metal, 0.4, 0.7);
   mat("steel", 0x55524d, 0.5, 0.6); mat("clay", COL.clay, 0.7); mat("cream", COL.cream, 0.9);
   mat("brass", COL.brass, 0.32, 0.8); mat("white", COL.white, 0.6); mat("wood", COL.wood, 0.7);
-  mat("maple", 0xc9a777, 0.6); mat("ebony", 0x1d1917, 0.6); mat("stage", COL.stage, 0.92);
+  mat("maple", 0xc9a777, 0.6); mat("ebony", 0x1d1917, 0.6); 
   mat("deck", 0x4b4239, 0.9); mat("trouser", 0x2a2826, 0.95); mat("shoe", 0x171614, 0.8);
   mat("sunburst", 0xa5532e, 0.35); mat("bassbody", 0x3a2a22, 0.35); mat("chrome", 0xd8d6d0, 0.2, 0.9);
   SHIRTS.forEach((c, i) => mat("shirt" + i, c, 0.95));
   HAIR.forEach((c, i) => mat("hair" + i, c, 1));
-  M.yellow = new THREE.MeshStandardMaterial({ color: COL.yellow, roughness: 0.6, emissive: COL.yellow, emissiveIntensity: 0.35, flatShading: true });
+  M.yellow = new THREE.MeshStandardMaterial({ color: COL.yellow, roughness: 0.6, emissive: COL.yellow, emissiveIntensity: 0.35 });
   M.led = new THREE.MeshStandardMaterial({ color: 0x7dff9a, emissive: 0x39d86a, emissiveIntensity: 2 });
   M.ledred = new THREE.MeshStandardMaterial({ color: 0xff8a70, emissive: 0xff4a2a, emissiveIntensity: 2 });
   M.hit = new THREE.MeshBasicMaterial({ visible: false });
@@ -102,8 +103,9 @@ export function create(api) {
   scene.add(rim);
 
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-  const cyl = (rt, rb, h, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, seg);
-  const sph = r => new THREE.IcosahedronGeometry(r, 1);
+  /* round things get enough sides to look round; thin rods and small knobs stay light */
+  const cyl = (rt, rb, h, seg = 10) => { const r = Math.max(rt, rb); return new THREE.CylinderGeometry(rt, rb, h, r > 0.12 ? Math.max(seg, 28) : r > 0.035 ? Math.max(seg, 14) : seg); };
+  const sph = r => (r > 0.08 ? new THREE.SphereGeometry(r, 20, 14) : new THREE.SphereGeometry(r, 10, 8));
   function add(g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
     const me = new THREE.Mesh(geo, m);
     me.position.set(x, y, z); me.rotation.set(rx, ry, rz);
@@ -121,13 +123,44 @@ export function create(api) {
     return me;
   }
 
+  /* ---------- soft surroundings: a few glowing panels, baked once, so chrome, brass and lacquer have something to reflect ---------- */
+  let envRT = null;
+  (function buildEnv() {
+    const es = new THREE.Scene(); es.background = new THREE.Color(0x0b0a09);
+    [[0xffdcb0, 9, -6, 7, 5, 4, 3], [0x9fbfff, 7, 7, 6, -4, 4, 2], [0xffffff, 3, 0, 9, 0.01, 7, 2], [0xffb070, 3, 6, 2, 7, 3, 2], [0x7090ff, 3, -8, 3, -3, 2, 4]].forEach(p => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(p[5], p[6]), new THREE.MeshBasicMaterial({ color: new THREE.Color(p[0]).multiplyScalar(p[1]), side: THREE.DoubleSide }));
+      m.position.set(p[2], p[3], p[4]); m.lookAt(0, 0, 0); es.add(m);
+    });
+    const pm = new THREE.PMREMGenerator(renderer);
+    envRT = pm.fromScene(es, 0.03); pm.dispose();
+    es.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    scene.environment = envRT.texture; scene.environmentIntensity = 0.55;
+  })();
+  /* repeatable pseudo-random numbers, so the set looks the same on every visit */
+  const random = s => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+
   /* ---------- static set: floor, stage, grid, backdrop, audience caption ---------- */
   const setGroup = new THREE.Group(); scene.add(setGroup);
-  let audienceMesh = null;
+  let audienceMesh = null, curtain = null;
   (function buildSet() {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: COL.floor, roughness: 1 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -0.5; floor.receiveShadow = true; setGroup.add(floor);
-    const slab = new THREE.Mesh(box(SW + 0.5, 0.5, SD + 0.5), M.stage);
+    /* satin wooden boards */
+    const boards = canvasTex(1024, 1024, (g, w, h) => {
+      const R = random(11), rows = 16, bh = h / rows, bw = w / 2;
+      for (let i = 0; i < rows; i++) {
+        const y = i * bh, off = R() * bw;
+        for (let k = -1; k < 2; k++) {
+          const v = 36 + R() * 13, x = off + k * bw;
+          g.fillStyle = `rgb(${v + 9},${v + 3},${v - 1})`; g.fillRect(x, y, bw, bh);
+          for (let j = 0; j < 26; j++) { g.fillStyle = `rgba(${R() > 0.5 ? "255,220,180" : "0,0,0"},${R() * 0.05})`; g.fillRect(x, y + R() * bh, bw, 1 + R() * 2); }
+          g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(x, y, 2, bh);
+        }
+        g.fillStyle = "rgba(0,0,0,.65)"; g.fillRect(0, y, w, 2.5);
+      }
+    });
+    boards.wrapS = boards.wrapT = THREE.RepeatWrapping; boards.repeat.set(2, 1.6);
+    const slab = new THREE.Mesh(box(SW + 0.5, 0.5, SD + 0.5), new THREE.MeshStandardMaterial({ map: boards, roughness: 0.62 }));
     slab.position.y = -0.25; slab.receiveShadow = true; slab.castShadow = true; setGroup.add(slab);
     const lip = new THREE.Mesh(box(SW + 0.52, 0.06, 0.05), M.clay);
     lip.position.set(0, -0.03, SD / 2 + 0.25); setGroup.add(lip);
@@ -139,14 +172,35 @@ export function create(api) {
     }
     const gg = new THREE.BufferGeometry();
     gg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    setGroup.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07 })));
+    setGroup.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.045 })));
     const edge = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => new THREE.Vector3(p[0] * SW / 2, 0.006, p[1] * SD / 2))),
       new THREE.LineBasicMaterial({ color: COL.clay, transparent: true, opacity: 0.8 }));
     setGroup.add(edge);
     /* backdrop: only visible from the front, so orbiting behind the stage never blocks the view */
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(SW + 8, 6.5), new THREE.MeshStandardMaterial({ color: 0x1c1916, roughness: 1 }));
+    const folds = new THREE.PlaneGeometry(SW + 8, 6.5, 360, 1), fp = folds.attributes.position;
+    for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, Math.sin(x * 9) * 0.09 + Math.sin(x * 23 + 1) * 0.03); }
+    folds.computeVertexNormals();
+    const back = new THREE.Mesh(folds, new THREE.MeshStandardMaterial({ color: COL.curtain, roughness: 0.95 }));
+    curtain = back;
     back.position.set(0, 2.75, -SD / 2 - 0.9); back.receiveShadow = true; setGroup.add(back);
+  })();
+
+  /* the crowd: dark silhouettes on the floor in front of the stage, three draw calls, only in live mode */
+  const crowd = new THREE.Group(); crowd.visible = false; scene.add(crowd);
+  (function buildCrowd() {
+    const R = random(5), rows = 6, cols = 22, n = rows * cols, m = new THREE.MeshStandardMaterial({ color: 0x0d0b0a, roughness: 0.9 });
+    const torso = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.19, 0.8, 2, 8), m, n);
+    const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), m, n);
+    const arms = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.04, 0.5, 1, 5), m, 26);
+    const mx = new THREE.Matrix4(); let a = 0;
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / cols), x = ((i % cols) - (cols - 1) / 2) * 0.58 + (row % 2) * 0.29 + (R() - 0.5) * 0.2, z = SD / 2 + 2.5 + row * 0.66 + R() * 0.25, y = -0.98 + R() * 0.2;
+      mx.makeRotationY(R()); mx.scale(new THREE.Vector3(1.15, 1, 0.8)); mx.setPosition(x, y + 0.72, z); torso.setMatrixAt(i, mx);
+      mx.makeTranslation(x, y + 1.5, z); head.setMatrixAt(i, mx);
+      if (a < 26 && R() > 0.8) { mx.makeRotationZ((R() - 0.5) * 0.5); mx.setPosition(x + (R() > 0.5 ? 0.22 : -0.22), y + 1.55, z); arms.setMatrixAt(a++, mx); }
+    }
+    arms.count = a; crowd.add(torso, head, arms);
   })();
 
   /* show rig: a truss with five cans and hazy beams — only in live mode, hidden when looking straight down */
@@ -168,12 +222,15 @@ export function create(api) {
       const b = add(can, cyl(0.13, 0.11, 0.3, 12), M.dark, 0, 0, 0.12, Math.PI / 2, 0, 0); b.castShadow = false;
       const lens = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), new THREE.MeshBasicMaterial({ color: c, fog: false }));
       lens.position.z = 0.275; can.add(lens);
-      const len = 6.6, cg = new THREE.ConeGeometry(1.25, len, 24, 1, true);
+      /* the beam glows in the middle and dissolves towards its edges and its far end, like light in haze */
+      const len = 6.6, cg = new THREE.ConeGeometry(1.05, len, 40, 12, true);
       cg.rotateX(-Math.PI / 2); cg.translate(0, 0, len / 2 + 0.2);
-      const pos = cg.attributes.position, cols = new Float32Array(pos.count * 3);
-      for (let k = 0; k < pos.count; k++) { const v = pos.getZ(k) < 1 ? 1 : 0.06; cols[k * 3] = cols[k * 3 + 1] = cols[k * 3 + 2] = v; }
-      cg.setAttribute("color", new THREE.BufferAttribute(cols, 3));
-      const beam = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: c, vertexColors: true, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      const beam = new THREE.Mesh(cg, new THREE.ShaderMaterial({
+        uniforms: { tint: { value: new THREE.Color(c) }, power: { value: 1 } },
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        vertexShader: "varying vec3 vN; varying vec3 vV; varying float vD; void main(){ vD = position.z; vec4 p = modelViewMatrix * vec4(position, 1.0); vV = -p.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * p; }",
+        fragmentShader: "uniform vec3 tint; uniform float power; varying vec3 vN; varying vec3 vV; varying float vD; void main(){ float soft = pow(abs(dot(normalize(vN), normalize(vV))), 2.2); float fall = exp(-vD * 0.42) * smoothstep(6.8, 4.5, vD); gl_FragColor = vec4(tint * soft * fall * power, 1.0); }"
+      }));
       beam.renderOrder = 5; can.add(beam);
       const spot = new THREE.SpotLight(c, 70, 16, 0.3, 0.7, 1.4);
       f.add(spot); scene.add(spot.target);
@@ -186,7 +243,7 @@ export function create(api) {
       o.spot.target.position.set(tx, o.home.y, tz);
       o.f.lookAt(tx, o.home.y, tz);
       const pulse = moving ? 0.82 + 0.18 * Math.sin(t * (BPM / 60) * Math.PI + o.i * 0.9) : 1;
-      o.spot.intensity = 70 * pulse; o.beam.material.opacity = 0.16 * pulse * showFade;
+      o.spot.intensity = 70 * pulse; o.beam.material.uniforms.power.value = 0.75 * pulse * showFade;
     });
   }
 
@@ -331,8 +388,17 @@ export function create(api) {
       invalidate();
     });
   }
+  /* keep it smooth on phones: when the moving picture drops below ~30 fps, render at a lower resolution */
+  let slow = 0, lastFrame = 0;
+  function easeLoad(now) {
+    const dt = now - lastFrame; lastFrame = now;
+    if (!motion || dt > 400) { slow = 0; return; }        /* first frame after a pause says nothing */
+    slow = Math.max(0, slow + (dt > 34 ? 1 : -2));
+    if (slow > 24 && renderer.getPixelRatio() > 1) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.5)); }
+  }
   function frame(now) {
     raf = 0;
+    easeLoad(now);
     const t = now / 1000;
     if (tween) {
       const p = clamp((now - tween.t0) / tween.ms, 0, 1);
@@ -347,8 +413,11 @@ export function create(api) {
     }
     /* the show rig sits above the stage: fade it out when you look straight down at the plot */
     showFade = live ? clamp((view.phi - 0.3) / 0.4, 0, 1) : 0;
-    showGroup.visible = showFade > 0.02;
+    showGroup.visible = crowd.visible = showFade > 0.02;
     if (live) aimFixtures(t, motion);
+    /* same for the curtain: from straight above it is only a distracting zigzag */
+    const drape = clamp((view.phi - 0.2) / 0.3, 0, 1);
+    curtain.visible = drape > 0; curtain.material.transparent = drape < 1; curtain.material.opacity = drape;
     applyView();
     renderer.render(scene, camera);
     if (dirty || (motion && active && onscreen)) { dirty = false; raf = requestAnimationFrame(frame); }
@@ -365,10 +434,13 @@ export function create(api) {
   const ro = new ResizeObserver(resize); ro.observe(host);
   let io = null;
   try { io = new IntersectionObserver(es => { onscreen = es[es.length - 1].isIntersecting; if (onscreen) invalidate(); }); io.observe(host); } catch (e) {}
+  function lights(show) {
+    hemi.intensity = show ? 0.8 : 1.35; key.intensity = show ? 1.5 : 2.4; rim.intensity = show ? 0.45 : 0.7;
+    fixtures.forEach(o => (o.spot.visible = show));
+  }
   function setLive(on) {
     live = !!on; motion = live && !reduced();
-    hemi.intensity = live ? 0.8 : 1.35; key.intensity = live ? 1.5 : 2.4; rim.intensity = live ? 0.45 : 0.7;
-    fixtures.forEach(o => (o.spot.visible = live));
+    lights(live);
     if (!motion) { /* settle into the rest pose */ if (active) sync(); } else invalidate();
   }
   setLive(false);
@@ -466,6 +538,28 @@ export function create(api) {
   return {
     sync, setLive,
     isLive: () => live,
+    /* A still of the stage as a JPEG data URL, for the PDF and for sharing: show lights on, the band mid-song,
+       seen from the hall. Works whether or not this view is on screen, and leaves it as it was. */
+    snapshot(w = 1600, h = 1000) {
+      const was = { view: currentView(), ratio: renderer.getPixelRatio(), size: renderer.getSize(new THREE.Vector2()), aspect: camera.aspect, live };
+      try {
+        setAudience(); sync();
+        live = true; lights(true);
+        const t = 12.3; for (const f of anims) f(t);
+        renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        setView({ theta: -0.42, phi: 1.13, r: fitRadius() * 1.24, tx: 0, ty: 0.95, tz: 0.15 });
+        showFade = 1; showGroup.visible = crowd.visible = true; aimFixtures(t, true);
+        curtain.visible = true; curtain.material.transparent = false; curtain.material.opacity = 1;
+        applyView(); renderer.render(scene, camera);
+        return el.toDataURL("image/jpeg", 0.9);
+      } finally {
+        live = was.live; lights(live);
+        renderer.setPixelRatio(was.ratio); renderer.setSize(was.size.x, was.size.y, false);
+        camera.aspect = was.aspect; camera.updateProjectionMatrix();
+        setView(was.view); sync();
+      }
+    },
     /* 2D → 3D: start exactly on the top-down plot, then sweep down into the stage.
        opts.orbit: let the camera drift slowly around the front of the stage until someone touches it. */
     async enter(animate, opts) {
@@ -480,6 +574,6 @@ export function create(api) {
     zoomBy(d) { touched = true; if (!tween) zoomBy(d > 0 ? 0.8 : 1.25); },
     resetView() { touched = false; flyTo(homeView(), 600); },
     topDown() { flyTo(topView(), 600); },
-    dispose() { ro.disconnect(); if (io) io.disconnect(); nodes.forEach(disposeNode); renderer.dispose(); el.remove(); }
+    dispose() { ro.disconnect(); if (io) io.disconnect(); nodes.forEach(disposeNode); if (envRT) envRT.dispose(); renderer.dispose(); el.remove(); }
   };
 }
